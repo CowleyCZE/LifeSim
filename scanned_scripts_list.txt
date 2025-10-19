@@ -1,0 +1,55 @@
+--- Seznam uzlů se skripty (Generováno) ---
+UZEL: Node3D (Node3D)
+CESTA KE SKRIPTU: res://scripts/main.gd
+--------------------------------------------------------
+UZEL: HUD (Control)
+CESTA KE SKRIPTU: res://scripts/ui/hud.gd
+--------------------------------------------------------
+UZEL: CollectibleItem (StaticBody3D)
+CESTA KE SKRIPTU: res://scripts/collectible_item.gd
+--------------------------------------------------------
+UZEL: InteractableCube (RigidBody3D)
+CESTA KE SKRIPTU: res://interactable_cube1.gd
+--------------------------------------------------------
+UZEL: Player (CharacterBody3D)
+CESTA KE SKRIPTU: res://scripts/player/player._controller.gd
+--------------------------------------------------------
+UZEL: BednaTools (StaticBody3D)
+CESTA KE SKRIPTU: res://scripts/bedna_tools.gd
+--------------------------------------------------------
+UZEL: DeliveryPoint (StaticBody3D)
+CESTA KE SKRIPTU: res://scripts/delivery_point.gd
+--------------------------------------------------------
+UZEL: Utahovak (StaticBody3D)
+CESTA KE SKRIPTU: res://scripts/collectible_item.gd
+--------------------------------------------------------
+UZEL: MustangCar (VehicleBody3D)
+CESTA KE SKRIPTU: res://vehicle/mustang_controller.gd
+--------------------------------------------------------
+UZEL: PlayerRegister (Node)
+CESTA KE SKRIPTU: res://player_register.gd
+--------------------------------------------------------
+UZEL: NaradiMenu (Control)
+CESTA KE SKRIPTU: res://scripts/naradi_menu.gd
+--------------------------------------------------------
+UZEL: UIScaler (Node)
+CESTA KE SKRIPTU: res://ui_scaler.gd
+--------------------------------------------------------
+UZEL: DoorLArea (StaticBody3D)
+CESTA KE SKRIPTU: res://vehicle/interactive_mustang_part.gd
+--------------------------------------------------------
+UZEL: DoorRArea (StaticBody3D)
+CESTA KE SKRIPTU: res://vehicle/interactive_mustang_part.gd
+--------------------------------------------------------
+UZEL: HoodArea (StaticBody3D)
+CESTA KE SKRIPTU: res://vehicle/interactive_mustang_part.gd
+--------------------------------------------------------
+UZEL: TrunkArea (StaticBody3D)
+CESTA KE SKRIPTU: res://vehicle/interactive_mustang_part.gd
+--------------------------------------------------------
+UZEL: HandMount (Node3D)
+CESTA KE SKRIPTU: res://scripts/player/hand_mount.gd
+--------------------------------------------------------
+UZEL: MoveJoystick (Control)
+CESTA KE SKRIPTU: res://scripts/virtual_joystick.gd
+--------------------------------------------------------

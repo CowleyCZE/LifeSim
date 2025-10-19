@@ -1,0 +1,1615 @@
+===== SEZNAM SOUBORŮ KÓDU =====
+
+
+--- GDScript (18 souborů) ---
+ImpactWrench.gd
+Interactable_part.gd
+ShelfConstructor.gd
+bedna_tools.gd
+board_socket_01.gd
+collectible_item.gd
+delivery_point.gd
+enter_area.gd
+hud.gd
+interactable_cube.gd
+main.gd
+naradi_menu.gd
+player.gd
+skoda_105l_primitive.gd
+snap_socket.gd
+terrain.gd
+virtual_joystick.gd
+walk.gd
+
+--- Python (1 souborů) ---
+kody_export/convert.py
+
+
+===== STATISTIKY =====
+
+Celkový počet souborů: 19
+Počet aktualizovaných souborů: 0
+Datum exportu: 2025-10-10 09:05:43
+
+
+===== OBSAH SOUBORŮ KÓDU =====
+
+
+
+--- SOUBOR: ImpactWrench.gd (GDScript) ---
+```
+extends RigidBody3D
+class_name ImpactWrench
+
+#
+# Tuto funkci hledá skript hráče, když se pokusí o interakci.
+# Parametr 'player_node' je odkaz na uzel hráče, který s námi interaguje.
+#
+func interact(player_node: Player) -> void:
+	print("Hráč interaguje s utahovákem: ", self.name)
+	
+	# Zkontrolujeme, jestli hráč už něco nedrží.
+	if player_node.held_tool == null:
+		# Pokud ne, zavoláme funkci přímo na hráči, aby si nás sebral.
+		# 'self' znamená "tento objekt" (tedy samotný ImpactWrench).
+		player_node._pick_up_tool(self)
+	else:
+		# Pokud už hráč něco drží, dáme vědět a nic dalšího neděláme.
+		print("Hráč už něco drží v ruce, nelze sebrat.")
+
+```
+
+
+--- SOUBOR: Interactable_part.gd (GDScript) ---
+```
+# Filename: interactable_part.gd
+extends StaticBody3D # Nebo Area3D, pokud je to jen detekční zóna
+
+@export var part_id : StringName = &"" # MUSÍ být nastaveno v Inspektorovi (např. "DoorFL")
+
+var car_node # Uložíme si referenci na auto
+
+func _ready():
+	# Najdeme hlavní uzel auta prohledáváním hierarchie směrem nahoru
+	var current_node = self
+	while current_node:
+		# Zkontrolujte, zda má rodič skript 'skoda_105l_primitive.gd'
+		# nebo zda má metodu 'toggle_part', což je specifičtější
+		if current_node.has_method("toggle_part"): # Předpokládáme, že jen auto má tuto metodu
+			car_node = current_node
+			break
+		current_node = current_node.get_parent()
+
+	if not is_instance_valid(car_node):
+		printerr("Part %s: Error - Car node with 'toggle_part' method not found for %s. Check scene structure and script attachment." % [part_id, get_path()])
+
+func interact(_player_node): # Parametr začíná '_' protože zde není přímo použit
+	if not is_instance_valid(car_node):
+		printerr("Part %s: Error - Car node reference is not valid." % part_id)
+		return
+
+	#print("Part %s: Owner (car node) found: %s" % [part_id, car_node]) # Debug
+
+	if car_node.has_method("toggle_part"):
+		if part_id == &"":
+			printerr("Part Error: 'part_id' is not set in the Inspector for this part: %s!" % get_path())
+			return
+		#print("Part %s: Calling toggle_part on car." % part_id) # Debug
+		car_node.toggle_part(part_id) # Volání metody auta
+	else:
+		# Tato chyba by se již neměla objevit, pokud _ready proběhlo správně
+		printerr("Part %s: Error - car_node '%s' does not have method 'toggle_part'!" % [part_id, car_node])
+
+```
+
+
+--- SOUBOR: ShelfConstructor.gd (GDScript) ---
+```
+extends Node3D
+
+# 3D Physics vrstvy
+const LAYER_ENVIRONMENT_BIT: int = 1 << (2 - 1) # Layer 2
+const LAYER_SNAP_PARTS_BIT: int = 1 << (7 - 1) # Layer 7
+const LAYER_SNAP_SOCKETS_BIT: int = 1 << (8 - 1) # Layer 8
+
+# Odkaz na kameru. Tuto proměnnou nastaví hráč při startu.
+var camera: Camera3D = null
+var held_part: RigidBody3D = null
+var snap_target: Area3D = null
+
+const RAY_LENGTH: float = 1000.0
+var held_part_distance: float = 0.0
+
+#Multi touch držení
+var part_touch_id: int = -1
+var current_screen_pos: Vector2 = Vector2.ZERO
+
+# UI prvky, nad kterými se nesmí pickovat
+var ui_blockers: Array[Control] = []
+
+@export var mount_offset: Transform3D = Transform3D.IDENTITY
+
+# Tuto funkci zavolá hráč ze svého _ready(), aby nám bezpečně předal odkaz na kameru.
+func register_camera(cam: Camera3D, hud_controls: Control) -> void:
+	if is_instance_valid(cam):
+		camera = cam
+		print("INFO [ShelfConstructor]: Kamera úspěšně zaregistrována.")
+	else:
+		printerr("CHYBA [ShelfConstructor]: Hráč se pokusil zaregistrovat neplatnou kameru!")
+
+	if is_instance_valid(hud_controls):
+		var move_joystick := hud_controls.get_node_or_null("MoveJoystick")
+		if move_joystick: ui_blockers.append(move_joystick)
+		var bottom_right := hud_controls.get_node_or_null("BottomRight")
+		if bottom_right:
+			ui_blockers.append(bottom_right)
+			for child in bottom_right.get_children():
+				if child is Control:
+					ui_blockers.append(child)
+		print("INFO [ShelfConstructor]: UI prvky pro blokování dotyku zaregistrovány.")
+
+func _is_over_ui(pos: Vector2) -> bool:
+	for c in ui_blockers:
+		if is_instance_valid(c) and c.visible:
+			if c.get_global_rect().has_point(pos):
+				return true
+	return false
+
+func _input(event: InputEvent) -> void:
+	if camera == null:
+		return
+
+	var handled: bool = false
+	# PC myš
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			if not _is_over_ui(event.position):
+				current_screen_pos = event.position
+				handled = _try_pick_part(event.position)
+		else:
+			handled = _try_drop_part()
+	elif event is InputEventMouseMotion and held_part and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		current_screen_pos = event.position
+		handled = true
+
+	# Dotyk
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			if part_touch_id == -1 and not _is_over_ui(event.position):
+				current_screen_pos = event.position
+				if _try_pick_part(event.position):
+					part_touch_id = event.index
+					handled = true
+		else:
+			if event.index == part_touch_id:
+				handled = _try_drop_part()
+				part_touch_id = -1
+	elif event is InputEventScreenDrag and held_part and event.index == part_touch_id:
+		current_screen_pos = event.position
+		handled = true
+
+	if handled:
+		get_viewport().set_input_as_handled()
+
+func _physics_process(_dt: float) -> void:
+	if held_part and camera:
+		_update_held_part_position(current_screen_pos)
+
+func _update_held_part_position(screen_position: Vector2) -> void:
+	var from: Vector3 = camera.project_ray_origin(screen_position)
+	var dir: Vector3 = camera.project_ray_normal(screen_position)
+	held_part.global_position = from + dir * held_part_distance
+	held_part.global_rotation.y = camera.global_rotation.y # Tento řádek jsme upravili
+
+func _try_pick_part(screen_position: Vector2) -> bool:
+	if held_part:
+		return false
+
+	var from: Vector3 = camera.project_ray_origin(screen_position)
+	var to: Vector3 = from + camera.project_ray_normal(screen_position) * RAY_LENGTH
+	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, LAYER_SNAP_PARTS_BIT)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+
+	if hit and hit.has("collider") and hit["collider"] is RigidBody3D:
+		held_part = hit["collider"]
+		held_part.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		held_part.freeze = true
+		held_part_distance = camera.global_position.distance_to(held_part.global_position)
+		print("SNAP: Díl zachycen: ", held_part.name)
+		return true
+	return false
+
+func _try_drop_part() -> bool:
+	if held_part == null:
+		return false
+
+	if snap_target == null:
+		snap_target = _probe_socket_under_part()
+
+	if snap_target and held_part:
+		_snap_to_socket()
+		print("SNAP: Díl zacvaknut do: ", snap_target.name)
+	else:
+		held_part.freeze = false
+		held_part.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		print("SNAP: Žádný socket - díl volný")
+
+	part_touch_id = -1
+	current_screen_pos = Vector2.ZERO
+	held_part = null
+	snap_target = null
+	return true
+
+func _snap_to_socket() -> void:
+	if held_part and snap_target:
+		var target_xform: Transform3D = snap_target.global_transform * mount_offset
+		target_xform.basis = target_xform.basis.orthonormalized()
+		held_part.global_transform = target_xform
+		held_part.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		held_part.freeze = true
+
+func _probe_socket_under_part() -> Area3D:
+	if held_part == null:
+		return null
+
+	var shape := SphereShape3D.new()
+	shape.radius = 0.25
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = shape
+	params.transform = Transform3D(Basis.IDENTITY, held_part.global_position)
+	params.collision_mask = LAYER_SNAP_SOCKETS_BIT
+	params.collide_with_areas = true
+	params.collide_with_bodies = false
+	var space := get_world_3d().direct_space_state
+	var hits := space.intersect_shape(params, 8)
+
+	for h in hits:
+		if h.has("collider") and h["collider"] is Area3D:
+			return h["collider"]
+	return null
+
+```
+
+
+--- SOUBOR: bedna_tools.gd (GDScript) ---
+```
+# Filename: bedna_tools.gd
+extends StaticBody3D
+
+# Signály
+signal menu_zobrazeno # Tento signál bude emitován, když se má menu zobrazit
+
+# Odkazy na uzly (ujisti se, že názvy odpovídají tvé scéně)
+@onready var closed_mesh: MeshInstance3D = $BednaZ
+@onready var open_mesh: MeshInstance3D = $BednaO
+@onready var detection_area: Area3D = $detection_area
+@onready var naradi_menu: Control = $NaradiMenu # Předpokládáme, že NaradiMenu je přímý potomek bedny
+
+# Proměnné
+var player_in_range: bool = false
+
+func _ready() -> void:
+	print("DEBUG [bedna_tools.gd] _ready: Inicializace bedny s nářadím.")
+
+	if closed_mesh:
+		closed_mesh.show()
+	else:
+		printerr("CHYBA [bedna_tools.gd]: Uzel 'BednaZ' (model zavřené bedny) nenalezen!")
+
+	if open_mesh:
+		open_mesh.hide()
+	else:
+		printerr("CHYBA [bedna_tools.gd]: Uzel 'BednaO' (model otevřené bedny) nenalezen!")
+
+	if detection_area:
+		detection_area.body_entered.connect(_on_area_body_entered)
+		detection_area.body_exited.connect(_on_area_body_exited)
+		print("INFO [bedna_tools.gd]: Detekční oblast nastavena.")
+	else:
+		printerr("CHYBA [bedna_tools.gd]: detection_area nenalezena!")
+
+	if naradi_menu:
+		# naradi_menu.hide() # Menu se skryje samo ve svém _ready nebo hide_menu
+		if naradi_menu.has_method("open_menu"):
+			menu_zobrazeno.connect(naradi_menu.open_menu)
+			print("INFO [bedna_tools.gd]: NaradiMenu nalezeno a signál 'menu_zobrazeno' propojen s 'open_menu'.")
+		else:
+			printerr("CHYBA [bedna_tools.gd]: NaradiMenu nemá metodu 'open_menu'!")
+		# Počáteční skrytí by mělo být řešeno v naradi_menu.gd's _ready nebo hide_menu voláním
+		# Pokud je naradi_menu Control uzel, bude jeho 'visible' vlastnost respektována.
+		# Pro jistotu zde můžeme zavolat hide_menu, pokud je to žádoucí chování při startu bedny.
+		if naradi_menu.has_method("hide_menu"):
+			naradi_menu.hide_menu() # Ujistí se, že je skryté a myš je zachycena
+		
+	else:
+		printerr("CHYBA [bedna_tools.gd]: NaradiMenu nenalezeno!")
+
+func interact(interacting_node: Node) -> void:
+	if interacting_node.is_in_group("player") and player_in_range:
+		print("DEBUG [bedna_tools.gd]: Interakce s bednou provedena hráčem v dosahu.")
+		_zobraz_menu_naradi()
+	elif not player_in_range:
+		print("DEBUG [bedna_tools.gd]: Pokus o interakci, ale hráč není v dosahu.")
+
+func _on_area_body_entered(body: Node) -> void:
+	if body.is_in_group("player"):
+		player_in_range = true
+		print("DEBUG [bedna_tools.gd]: Hráč vstoupil do detekční oblasti. Bedna se otevírá.")
+		if closed_mesh: closed_mesh.hide()
+		if open_mesh: open_mesh.show()
+
+func _on_area_body_exited(body: Node) -> void:
+	if body.is_in_group("player"):
+		player_in_range = false
+		print("DEBUG [bedna_tools.gd]: Hráč opustil detekční oblast. Bedna se zavírá.")
+		if open_mesh: open_mesh.hide()
+		if closed_mesh: closed_mesh.show()
+		
+		if naradi_menu and naradi_menu.visible:
+			if naradi_menu.has_method("hide_menu"):
+				naradi_menu.hide_menu() # Použij metodu z naradi_menu pro korektní skrytí a správu myši
+				print("INFO [bedna_tools.gd]: Menu nářadí skryto, protože hráč opustil dosah.")
+			else:
+				naradi_menu.hide() # Fallback, pokud metoda neexistuje (méně ideální)
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED) # Manuální správa myši
+				print("VAROVÁNÍ [bedna_tools.gd]: NaradiMenu nemá metodu 'hide_menu', použito naradi_menu.hide().")
+
+func _zobraz_menu_naradi() -> void:
+	if is_instance_valid(naradi_menu):
+		if not naradi_menu.visible:
+			emit_signal("menu_zobrazeno") # Toto zavolá naradi_menu.open_menu()
+			print("INFO [bedna_tools.gd]: Signál 'menu_zobrazeno' emitován pro NaradiMenu.")
+		else:
+			# Pokud je menu již viditelné, můžeme ho například skrýt (toggle efekt)
+			if naradi_menu.has_method("hide_menu"):
+				naradi_menu.hide_menu()
+			else:
+				naradi_menu.hide()
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+			print("INFO [bedna_tools.gd]: Menu nářadí je již zobrazeno (nebo byl pokus o toggle - aktuálně nedělá nic).")
+	else:
+		printerr("CHYBA [bedna_tools.gd]: Menu nářadí nenalezeno při pokusu o zobrazení!")
+
+```
+
+
+--- SOUBOR: board_socket_01.gd (GDScript) ---
+```
+extends Area3D
+
+# Exportovaná proměnná pro materiál, který se použije pro zvýraznění v editoru.
+@export var highlight_material: Material
+
+# Reference na hlavní skript pro stavění.
+@onready var constructor: ShelfConstructor = null
+# Reference na vizuální síť (mesh) tohoto socketu.
+@onready var mesh: MeshInstance3D = $MeshInstance3D
+# Zde si uložíme původní materiál, abychom ho mohli po zrušení zvýraznění vrátit.
+var original_material: Material
+
+func _ready():
+	# Najde v celé scéně uzel se skupinou "shelf_constructor".
+	constructor = get_tree().get_first_node_in_group("shelf_constructor")
+	if not constructor:
+		printerr("KRITICKÁ CHYBA [board_socket_01.gd]: Uzel se skupinou 'shelf_constructor' nenalezen!")
+		return
+	
+	# Uloží původní materiál pro pozdější obnovení.
+	if mesh:
+		original_material = mesh.get_surface_override_material(0)
+	else:
+		printerr("CHYBA [board_socket_01.gd]: V uzlu '", name, "' chybí potomek MeshInstance3D pro zvýraznění.")
+	
+	# Připojí se k signálům, které detekují vstup a výstup fyzikálních těles.
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	
+	print("INFO [board_socket_01.gd]: ", name, " inicializován.")
+
+func _on_body_entered(body: Node3D):
+	if not constructor: return
+		
+	# Zkontroluje, zda do oblasti vstoupil díl, který hráč právě drží.
+	if body is RigidBody3D and body == constructor.held_part:
+		# Pokud ano, nastaví tento socket jako aktivní cíl pro zacvaknutí.
+		constructor.snap_target = self
+		print("Socket aktivní: ", name)
+		_show_highlight(true)
+
+func _on_body_exited(body: Node3D):
+	if not constructor: return
+		
+	# Zkontroluje, zda oblast opustil držený díl A ZÁROVEŇ tento socket byl cíl.
+	if body is RigidBody3D and body == constructor.held_part and constructor.snap_target == self:
+		# Zruší tento socket jako cíl a vypne zvýraznění.
+		constructor.snap_target = null
+		print("Socket neaktivní: ", name)
+		_show_highlight(false)
+
+# Funkce pro zapnutí/vypnutí vizuálního zvýraznění.
+func _show_highlight(_show: bool):
+	if not mesh: return
+	
+	if _show and highlight_material:
+		# Pokud se má zvýraznit a máme materiál, použije ho.
+		mesh.set_surface_override_material(0, highlight_material)
+	else:
+		# Jinak vrátí původní materiál.
+		mesh.set_surface_override_material(0, original_material)
+
+```
+
+
+--- SOUBOR: collectible_item.gd (GDScript) ---
+```
+# Filename: collectible_item.gd
+extends StaticBody3D
+
+# Exportované proměnné
+@export var item_name: String = "Item"  # Název předmětu pro identifikaci
+@export var interact_sound: AudioStream = null  # Zvuk při sebrání předmětu
+
+# Odkazy na uzly
+@onready var interactionicity: AudioStreamPlayer3D = $Interactionicity
+
+func _ready() -> void:
+	print("DEBUG [collectible_item.gd] _ready: Inicializace předmětu: ", item_name)
+	
+	# Kontrola AudioStreamPlayer3D
+	if interactionicity:
+		print("INFO [collectible_item.gd]: AudioStreamPlayer3D nalezen.")
+		if interact_sound:
+			interactionicity.stream = interact_sound
+		else:
+			print("VAROVÁNÍ [collectible_item.gd]: Interact_sound není nastaven!")
+	else:
+		printerr("CHYBA [collectible_item.gd]: Interactionicity nenalezen!")
+
+func interact(interacting_node: Node) -> void:
+	if not interacting_node.is_in_group("player"):
+		return
+	
+	if interacting_node.has_method("can_collect_item") and interacting_node.can_collect_item():
+		if interacting_node.has_method("collect_item"):
+			interacting_node.collect_item(self)
+			# Přehrání zvuku
+			if interactionicity and interact_sound:
+				interactionicity.stream = interact_sound
+				interactionicity.play()
+			# Skrytí nebo deaktivace předmětu
+			hide()
+			set_physics_process(false)
+			set_process(false)
+			collision_layer = 0
+			collision_mask = 0
+			print("INFO [collectible_item.gd]: Předmět ", item_name, " sebrán hráčem.")
+		else:
+			printerr("CHYBA [collectible_item.gd]: Hráč nemá metodu collect_item!")
+	else:
+		print("DEBUG [collectible_item.gd]: Hráč nemůže sebrat předmět (má jiný předmět).")
+
+```
+
+
+--- SOUBOR: delivery_point.gd (GDScript) ---
+```
+# Filename: delivery_point.gd
+extends StaticBody3D
+
+# Exportované proměnné
+@export var point_name: String = "DeliveryPoint"  # Název doručovacího bodu pro identifikaci
+@export var interact_sound: AudioStream = null  # Zvuk při doručení předmětu
+
+# Odkazy na uzly
+@onready var interactionicity: AudioStreamPlayer3D = $DeliveryPoint/Interactionicity
+
+func _ready() -> void:
+	print("DEBUG [delivery_point.gd] _ready: Inicializace doručovacího bodu: ", point_name)
+	
+	# Kontrola AudioStreamPlayer3D
+	if interactionicity:
+		print("INFO [delivery_point.gd]: AudioStreamPlayer3D nalezen.")
+		if interact_sound:
+			interactionicity.stream = interact_sound
+		else:
+			print("VAROVÁNÍ [delivery_point.gd]: Interact_sound není nastaven!")
+	else:
+		printerr("CHYBA [delivery_point.gd]: Interactionicity nenalezen!")
+
+func interact(interacting_node: Node) -> void:
+	if not interacting_node.is_in_group("player"):
+		return
+	
+	if interacting_node.has_method("has_collected_item") and interacting_node.has_collected_item():
+		if interacting_node.has_method("deliver_item"):
+			interacting_node.deliver_item()
+			# Přehrání zvuku
+			if interactionicity and interact_sound:
+				interactionicity.stream = interact_sound
+				interactionicity.play()
+			print("INFO [delivery_point.gd]: Předmět doručen na bod: ", point_name)
+		else:
+			printerr("CHYBA [delivery_point.gd]: Hráč nemá metodu deliver_item!")
+	else:
+		print("DEBUG [delivery_point.gd]: Hráč nemá předmět k doručení.")
+
+```
+
+
+--- SOUBOR: enter_area.gd (GDScript) ---
+```
+extends Area3D
+
+# Tato funkce bude volána z player.gd, když hráč interaguje s touto oblastí
+func interact(player_node: Node) -> void:
+	var parent_node = get_parent()
+
+	# Zkontrolujeme, zda rodič obsahuje metodu "interact"
+	if parent_node and parent_node.has_method("interact"):
+		parent_node.interact(player_node)
+	else:
+		printerr("CHYBA [enter_area.gd]: Rodičovský uzel nemá metodu 'interact'!")
+
+```
+
+
+--- SOUBOR: hud.gd (GDScript) ---
+```
+# Filename: hud.gd
+extends Control
+
+@onready var task_label: Label = $CanvasLayer/ukol
+@onready var status_label: Label = $CanvasLayer/status
+
+func _on_player_entered_vehicle(_vehicle: Node3D) -> void:
+	if status_label:
+		status_label.text = "Status: Driving"
+
+func _on_player_exited_vehicle(_player: Node3D) -> void:
+	if status_label:
+		status_label.text = "Status: Walking"
+
+func _on_player_task_updated(task_description: String) -> void:
+	if task_label:
+		task_label.text = "Task: " + task_description
+
+```
+
+
+--- SOUBOR: interactable_cube.gd (GDScript) ---
+```
+extends StaticBody3D
+
+# Tato funkce bude volána, když hráč interaguje s objektem
+func interact(_player_node):
+	print("Interagoval jsi s ", self.name)
+	# Zde můžeš později přidat kód pro otevření dveří, sebrání předmětu atd.
+
+	# Jen pro ukázku - změníme barvu materiálu
+	var mesh_instance = $MeshInstance3D
+	if mesh_instance:
+		# Získáme materiál pro povrch 0 (u kostky je jen jeden)
+		var current_material = mesh_instance.get_surface_override_material(0)
+
+		if current_material != null:
+			# Pokud už má override materiál, zduplikujeme ho a změníme barvu
+			# Používáme .duplicate(), abychom neovlivnili jiné objekty se stejným materiálem
+			var mat = current_material.duplicate() as StandardMaterial3D
+			if mat: # Ověření, zda je materiál typu StandardMaterial3D
+				mat.albedo_color = Color(randf(), randf(), randf()) # Náhodná barva
+				mesh_instance.set_surface_override_material(0, mat)
+		else:
+			# Pokud nemá override materiál, vytvoříme nový StandardMaterial3D
+			var mat = StandardMaterial3D.new()
+			mat.albedo_color = Color(randf(), randf(), randf()) # Náhodná barva
+			mesh_instance.set_surface_override_material(0, mat)
+	else:
+		 # Pokud nemá, vytvoříme nový
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(randf(), randf(), randf()) # Náhodná barva
+		mesh_instance.set_surface_override_material(0, mat)
+
+```
+
+
+--- SOUBOR: kody_export/convert.py (Python) ---
+```
+import os
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.units import inch
+
+def txt_to_pdf(input_txt_path):
+    # Získání absolutní cesty ke vstupnímu souboru
+    input_txt_path = os.path.abspath(input_txt_path)
+    
+    # Zjištění složky, ve které se script nachází
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    
+    # Vytvoření výstupní cesty PDF se stejným názvem jako txt soubor
+    output_pdf_path = os.path.join(script_dir, os.path.splitext(os.path.basename(input_txt_path))[0] + '.pdf')
+    
+    # Otevření vstupního textového souboru
+    try:
+        with open(input_txt_path, 'r', encoding='utf-8') as file:
+            text = file.read()
+    except FileNotFoundError:
+        print(f"Chyba: Soubor {input_txt_path} nebyl nalezen.")
+        return
+    except Exception as e:
+        print(f"Nastala chyba při čtení souboru: {e}")
+        return
+    
+    # Vytvoření PDF dokumentu
+    c = canvas.Canvas(output_pdf_path, pagesize=letter)
+    width, height = letter
+    
+    # Nastavení fontu a velikosti
+    c.setFont("Helvetica", 12)
+    
+    # Okraje
+    margin = inch
+    
+    # Proměnné pro umístění textu
+    y = height - margin
+    line_height = 14
+    
+    # Rozdělení textu na řádky
+    lines = text.split('\n')
+    
+    # Zápis textu do PDF
+    for line in lines:
+        # Pokud není místo pro další řádek, přidej novou stránku
+        if y < margin:
+            c.showPage()
+            c.setFont("Helvetica", 12)
+            y = height - margin
+        
+        # Vypiš řádek
+        c.drawString(margin, y, line)
+        y -= line_height
+    
+    # Uložení PDF
+    c.save()
+    print(f"PDF soubor byl vytvořen: {output_pdf_path}")
+
+# Příklad použití
+def main():
+    # Projdi všechny .txt soubory ve složce
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    
+    # Najdi první .txt soubor ve složce
+    txt_files = [f for f in os.listdir(script_dir) if f.endswith('.txt')]
+    
+    if not txt_files:
+        print("Ve složce nebyl nalezen žádný .txt soubor.")
+        return
+    
+    # Převeď první nalezený .txt soubor
+    input_file = os.path.join(script_dir, txt_files[0])
+    txt_to_pdf(input_file)
+
+if __name__ == '__main__':
+    main()
+
+```
+
+
+--- SOUBOR: main.gd (GDScript) ---
+```
+# Filename: main.gd
+extends Node
+
+# Odkazy na uzly
+@onready var player: CharacterBody3D = $Player
+@onready var hud: Control = $HUD
+@onready var naradi_menu: Control = $BednaTools/NaradiMenu
+@onready var bedna_tools: StaticBody3D = $BednaTools
+@onready var collectible_item: StaticBody3D = $CollectibleItem
+@onready var delivery_point: StaticBody3D = $DeliveryPoint
+
+func _ready() -> void:
+	print("DEBUG [main.gd] _ready: Inicializace hlavní scény.")
+	
+	# Kontrola existence klíčových uzlů
+	if not player:
+		printerr("CHYBA [main.gd]: Player nenalezen!")
+	if not hud:
+		printerr("CHYBA [main.gd]: HUD nenalezen!")
+	if not naradi_menu:
+		printerr("CHYBA [main.gd]: NaradiMenu nenalezen!")
+	if not bedna_tools:
+		printerr("CHYBA [main.gd]: BednaTools nenalezena!")
+	if not collectible_item:
+		printerr("CHYBA [main.gd]: CollectibleItem nenalezen!")
+	if not delivery_point:
+		printerr("CHYBA [main.gd]: DeliveryPoint nenalezen!")
+
+	# Propojení signálů hráče
+	if player:
+		if player.has_signal("entered_vehicle") and hud.has_method("_on_player_entered_vehicle"):
+			player.connect("entered_vehicle", hud._on_player_entered_vehicle)
+			print("INFO [main.gd]: Signál entered_vehicle propojen s HUD.")
+		else:
+			printerr("CHYBA [main.gd]: Nelze propojit entered_vehicle (signál nebo metoda chybí)!")
+		
+		if player.has_signal("exited_vehicle") and hud.has_method("_on_player_exited_vehicle"):
+			player.connect("exited_vehicle", hud._on_player_exited_vehicle)
+			print("INFO [main.gd]: Signál exited_vehicle propojen s HUD.")
+		else:
+			printerr("CHYBA [main.gd]: Nelze propojit exited_vehicle (signál nebo metoda chybí)!")
+		
+		if player.has_signal("task_updated") and hud.has_method("_on_player_task_updated"):
+			player.connect("task_updated", hud._on_player_task_updated)
+			print("INFO [main.gd]: Signál task_updated propojen s HUD.")
+		else:
+			printerr("CHYBA [main.gd]: Nelze propojit task_updated (signál nebo metoda chybí)!")
+
+	# Propojení signálu NaradiMenu
+	if naradi_menu and player:
+		if naradi_menu.has_signal("naradi_vybrano") and player.has_method("_on_naradi_vybrano"):
+			naradi_menu.connect("naradi_vybrano", player._on_naradi_vybrano)
+			print("INFO [main.gd]: Signál naradi_vybrano propojen s hráčem.")
+		else:
+			printerr("CHYBA [main.gd]: Nelze propojit naradi_vybrano (signál nebo metoda chybí)!")
+
+func _process(_delta: float) -> void:
+	# Volitelné: Přidat logiku pro aktualizaci stavu hry
+	pass
+
+```
+
+
+--- SOUBOR: naradi_menu.gd (GDScript) ---
+```
+# Filename: naradi_menu.gd
+extends Control
+
+# Signály
+signal naradi_vybrano(naradi_id: String) # Signál emitovaný s ID vybraného nářadí
+
+# Odkazy na uzly tlačítek (musí odpovídat názvům uzlů ve vaší scéně)
+@onready var socket13_button: Button = $NaradiContainer/socket13_button
+@onready var socket15_button: Button = $NaradiContainer/socket15_button
+@onready var socket17_button: Button = $NaradiContainer/socket17_button
+@onready var socket19_button: Button = $NaradiContainer/socket19_button
+@onready var prazdna2_button: Button = $NaradiContainer/prazdna2_button
+@onready var prazdna_button: Button = $NaradiContainer/prazdna_button
+@onready var vrtackaZel_button: Button = $NaradiContainer/vrtackaZel_button
+@onready var utahovacka_button: Button = $NaradiContainer/utahovacka_button
+@onready var close_button: Button = $NaradiContainer/close_button
+
+func _ready() -> void:
+	print("DEBUG [naradi_menu.gd] _ready: Inicializace menu nářadí.")
+	
+	# Skrytí menu při startu
+	visible = false # Explicitně skrýt, i když hide_menu() by to také udělalo
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED) # Myš by měla být zachycena defaultně hrou
+
+	# Propojení signálů tlačítek
+	# Nástroje
+	if socket13_button:
+		socket13_button.pressed.connect(_on_tool_button_pressed.bind("socket_13mm"))
+	else: printerr("CHYBA [naradi_menu.gd]: socket13_button nenalezen!")
+
+	if socket15_button:
+		socket15_button.pressed.connect(_on_tool_button_pressed.bind("socket_15mm"))
+	else: printerr("CHYBA [naradi_menu.gd]: socket15_button nenalezen!")
+		
+	if socket17_button:
+		socket17_button.pressed.connect(_on_tool_button_pressed.bind("socket_17mm"))
+	else: printerr("CHYBA [naradi_menu.gd]: socket17_button nenalezen!")
+		
+	if socket19_button:
+		socket19_button.pressed.connect(_on_tool_button_pressed.bind("socket_19mm"))
+	else: printerr("CHYBA [naradi_menu.gd]: socket19_button nenalezen!")
+		
+	if prazdna2_button: # Tyto "prázdné" mohou emitovat signál nebo ne, dle potřeby
+		prazdna2_button.pressed.connect(_on_tool_button_pressed.bind("empty_slot_2"))
+	else: printerr("CHYBA [naradi_menu.gd]: prazdna2_button nenalezen!")
+		
+	if prazdna_button:
+		prazdna_button.pressed.connect(_on_tool_button_pressed.bind("empty_slot_1"))
+	else: printerr("CHYBA [naradi_menu.gd]: prazdna_button nenalezen!")
+		
+	if vrtackaZel_button: # Text je "Vrtačka do železa"
+		vrtackaZel_button.pressed.connect(_on_tool_button_pressed.bind("drill_iron"))
+	else: printerr("CHYBA [naradi_menu.gd]: vrtackaZel_button nenalezen!")
+		
+	if utahovacka_button:
+		utahovacka_button.pressed.connect(_on_tool_button_pressed.bind("utahovacka"))
+	else: printerr("CHYBA [naradi_menu.gd]: utahovacka_button nenalezen!")
+
+	# Tlačítko Zavřít
+	if close_button:
+		close_button.pressed.connect(hide_menu) # Přímo volá metodu pro skrytí
+		print("INFO [naradi_menu.gd]: CloseButton nalezen a propojen.")
+	else:
+		printerr("CHYBA [naradi_menu.gd]: CloseButton nenalezen!")
+
+func open_menu() -> void:
+	visible = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	# Můžete zvážit `grab_focus()` pro první tlačítko, pokud chcete navigaci klávesnicí
+	if socket13_button: socket13_button.grab_focus()
+	print("INFO [naradi_menu.gd]: Menu nářadí zobrazeno, myš uvolněna.")
+
+func hide_menu() -> void:
+	visible = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	print("INFO [naradi_menu.gd]: Menu nářadí skryto, myš zachycena.")
+
+func _on_tool_button_pressed(tool_id: String) -> void:
+	# Pokud jsou "empty_slot_1" nebo "empty_slot_2" kliknutelné, ale nemají nic dělat,
+	# můžete zde přidat podmínku pro jejich ignorování.
+	if tool_id.begins_with("empty_slot"):
+		print("INFO [naradi_menu.gd]: Kliknuto na prázdný slot, žádná akce.")
+	else:
+		emit_signal("naradi_vybrano", tool_id)
+		print("INFO [naradi_menu.gd]: Vybráno nářadí: ", tool_id)
+	
+	hide_menu() # Skryjeme menu po výběru nástroje
+
+# Metoda _on_menu_zobrazeno je nyní nahrazena open_menu()
+# Metoda _on_close_button_pressed je nahrazena přímým voláním hide_menu() ze signálu
+
+```
+
+
+--- SOUBOR: player.gd (GDScript) ---
+```
+# player.gd
+# Kompletní ovladač postavy s přidanou funkcí pro ovládání vozidla.
+extends CharacterBody3D
+class_name Player
+
+# Signály
+signal entered_vehicle(vehicle_node: Node3D)
+signal exited_vehicle(player_node: Node3D)
+
+# --- Pohyb ---
+@export_group("Movement")
+@export var walk_speed: float = 5.0
+@export var run_speed: float = 10.0
+@export var backward_walk_speed_multiplier: float = 0.7
+@export var jump_velocity: float = 4.5
+@export var acceleration: float = 15.0
+@export var deceleration: float = 20.0
+
+# --- Ovládání ---
+@export_group("Controls")
+@export var touch_camera_sensitivity: float = 0.5
+@export var interaction_raycast_length: float = 3.0
+
+# --- Animace ---
+@export_group("Animation Names")
+@export var idle_animation_names: Array[String] = ["Idle", "Idle2", "Idle3", "Idle4"]
+@export var walk_forward_animation_name: String = "walk"
+@export var walk_backward_animation_name: String = "WalkingBackwards"
+# ... (ostatní názvy animací zůstávají stejné)
+
+# --- Konstanty ---
+const INTERACTION_MASK: int = 1 << 4 # Předpokládáme, že interaktivní vrstva je na 5. místě
+@onready var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+# --- Odkazy na uzly (@onready) ---
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var player_collision_shape: CollisionShape3D = $player_collision_shape
+@onready var camera_holder: Node3D = $CameraHolder
+@onready var camera: Camera3D = $CameraHolder/camera
+@onready var player_visuals: Node3D = $Armature
+@onready var move_joystick: Control = $CameraHolder/camera/CanvasLayer/TouchControls/MoveJoystick
+# ... (ostatní odkazy na UI prvky zůstávají stejné)
+
+# --- Stavy hráče ---
+enum State { GROUND, AIR, IN_VEHICLE }
+var current_state: State = State.GROUND
+
+# --- Interní proměnné ---
+var is_running: bool = false
+# ... (ostatní interní proměnné zůstávají stejné)
+
+#________________________________________________________________________________
+# ZÁKLADNÍ FUNKCE GODOTU
+
+func _ready() -> void:
+	if OS.has_feature("pc"):
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	# ... (zbytek _ready funkce)
+
+func _input(event: InputEvent) -> void:
+	if current_state == State.IN_VEHICLE: return
+	# ... (zbytek _input funkce)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and current_state != State.IN_VEHICLE:
+		# ... (logika pro myš)
+	if current_state == State.IN_VEHICLE: return
+	if event.is_action_pressed("interact"):
+		if not DisplayServer.is_touchscreen_available():
+			_perform_interaction_raycast()
+
+func _physics_process(delta: float) -> void:
+	if current_state == State.IN_VEHICLE:
+		return
+	
+	var velocity = self.velocity # Získáme aktuální rychlost
+	
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		if Input.is_action_just_pressed("jump"): # Zjednodušený skok pro přehlednost
+			velocity.y = jump_velocity
+
+	var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var direction = (camera_holder.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	
+	if direction:
+		velocity.x = direction.x * walk_speed
+		velocity.z = direction.z * walk_speed
+	else:
+		velocity.x = move_toward(velocity.x, 0, walk_speed)
+		velocity.z = move_toward(velocity.z, 0, walk_speed)
+	
+	self.velocity = velocity # Aplikujeme změněnou rychlost
+	move_and_slide()
+	player_visuals.rotation.y = camera_holder.rotation.y
+
+
+#________________________________________________________________________________
+# INTERAKCE
+
+func _perform_interaction_raycast(screen_position: Vector2 = Vector2.ZERO) -> void:
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.new()
+	query.from = camera.global_transform.origin
+	query.to = camera.global_transform.origin - camera.global_transform.basis.z * interaction_raycast_length
+	query.exclude = [self]
+	
+	var result = space_state.intersect_ray(query)
+	if result:
+		if result.collider.has_method("interact"):
+			result.collider.interact(self)
+		else:
+			# Prohledáme i rodiče, pokud by kolizní tvar byl vnořený
+			var parent = result.collider.get_parent()
+			if is_instance_valid(parent) and parent.has_method("interact"):
+				parent.interact(self)
+
+
+#________________________________________________________________________________
+# VSTUP A VÝSTUP Z VOZIDLA
+
+func enter_vehicle(vehicle_node: Node3D) -> void:
+	if current_state == State.IN_VEHICLE: return
+	
+	current_state = State.IN_VEHICLE
+	set_physics_process(false) # Vypneme fyziku hráče
+	
+	player_collision_shape.disabled = true
+	player_visuals.hide()
+	
+	# Převezmeme rodičovství a resetujeme pozici vůči vozidlu
+	var old_parent = get_parent()
+	old_parent.remove_child(self)
+	vehicle_node.add_child(self)
+	transform = Transform3D.IDENTITY
+	
+	camera.current = false
+	if OS.has_feature("pc"):
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	emit_signal("entered_vehicle", vehicle_node)
+
+
+func exit_vehicle(exit_global_position: Vector3, exit_global_rotation: Vector3) -> void:
+	if current_state != State.IN_VEHICLE: return
+	
+	var vehicle_node = get_parent()
+	
+	# Vrátíme hráče do původní scény
+	var original_parent = get_tree().root.get_node("Main") # Ujisti se, že název "Main" odpovídá tvé hlavní scéně
+	vehicle_node.remove_child(self)
+	original_parent.add_child(self)
+	
+	global_transform.origin = exit_global_position
+	global_transform.basis = Basis.from_euler(exit_global_rotation)
+	
+	current_state = State.GROUND
+	player_collision_shape.disabled = false
+	player_visuals.show()
+	set_physics_process(true) # Znovu zapneme fyziku
+	
+	camera.make_current()
+	if OS.has_feature("pc"):
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	
+	emit_signal("exited_vehicle", self)
+
+
+#________________________________________________________________________________
+# OVLÁDÁNÍ VOZIDLA (CHYBĚJÍCÍ FUNKCE)
+
+# Funkce, která poskytuje vstup z joysticku/klávesnice pro externí skripty.
+func get_vehicle_controls() -> Vector2:
+	# Použijeme akce definované v Input Map pro vozidlo
+	var input_dir_keyboard = Input.get_vector("steer_left", "steer_right", "brake", "gas")
+	if input_dir_keyboard.length_squared() > 0:
+		# Vracíme přímo, osa Y je již správně (gas = +Y, brake = -Y)
+		return input_dir_keyboard
+
+	# Pokud klávesnice není aktivní, použijeme joystick.
+	if is_instance_valid(move_joystick) and "output" in move_joystick:
+		var joystick_out: Vector2 = move_joystick.output
+		# Joystick pro pohyb hráče má osy prohozené, pro auto je vrátíme a upravíme.
+		# Vertikální pohyb joysticku (joystick_out.x) bude plyn/brzda.
+		# Horizontální pohyb joysticku (joystick_out.y) bude zatáčení.
+		return Vector2(joystick_out.y, -joystick_out.x)
+
+	# Pokud není žádný vstup, vrátíme nulový vektor.
+	return Vector2.ZERO
+
+```
+
+
+--- SOUBOR: skoda_105l_primitive.gd (GDScript) ---
+```
+# Filename: skoda_105l_primitive.gd
+extends Node3D # Pokud auto není VehicleBody3D, Node3D je v pořádku.
+				# Pokud by mělo mít vlastní fyziku jízdy, bylo by VehicleBody3D.
+
+# Exportované proměnné
+@export_group("Part Angles")
+@export var door_open_angle_y: float = deg_to_rad(60.0)  # Úhel otevření dveří (y osa)
+@export var hood_open_angle_x: float = deg_to_rad(45.0)  # Úhel otevření kapoty (x osa)
+@export var trunk_open_angle_x: float = deg_to_rad(45.0)  # Úhel otevření kufru (x osa)
+@export var fuel_cap_open_angle_y: float = deg_to_rad(30.0)  # Úhel otevření víčka nádrže (y osa)
+
+@export_group("Animation")
+@export var rotation_speed: float = 5.0  # Rychlost otáčení částí (radiány/s)
+
+# Odkazy na PIVOT uzly, které se budou otáčet
+@onready var door_fl_pivot: Node3D = $Visuals/DoorFL_Pivot
+@onready var door_fr_pivot: Node3D = $Visuals/DoorFR_Pivot
+@onready var door_rl_pivot: Node3D = $Visuals/DoorRL_Pivot
+@onready var door_rr_pivot: Node3D = $Visuals/DoorRR_Pivot
+@onready var hood_pivot: Node3D = $Visuals/Hood_Pivot
+@onready var trunk_pivot: Node3D = $Visuals/Trunk_Pivot
+@onready var fuel_cap_pivot: Node3D = $Visuals/FuelCap_Pivot
+
+# Odkaz na EnterArea pro detekci přítomnosti hráče pro nastupování
+@onready var enter_detection_area: Area3D = $EnterArea
+
+# Proměnné
+var player_in_range: bool = false # True, pokud je hráč uvnitř enter_detection_area
+# var player_node: Node = null # Uzel hráče, pokud je v dosahu (nastavuje se v _on_area_body_entered)
+							   # Není nutně potřeba zde, pokud interact() dostává hráče jako parametr
+
+# Slovníky pro správu stavů a rotací částí vozidla
+# Klíče jsou logická ID částí (např. "DoorFL", "Hood") definovaná v Interactable_part.gd
+var part_data: Dictionary = {}          # Data o částech (uzel pivotu, úhel otevření, osa, inverze)
+var part_states: Dictionary = {}        # Stav otevření částí (true = otevřeno, false = zavřeno)
+var target_rotations: Dictionary = {}   # Cílové rotace částí (Eulerovy úhly)
+var current_rotations: Dictionary = {}  # Aktuální rotace částí (Eulerovy úhly)
+var initial_rotations: Dictionary = {}  # Počáteční (zavřené) rotace částí (Eulerovy úhly)
+
+
+func _ready() -> void:
+	print("DEBUG [skoda_105l_primitive.gd] _ready: Inicializace vozidla Škoda 105L.")
+	add_to_group("vehicle") # Přidání do skupiny pro snadnější identifikaci, např. hráčem
+
+	# Nejprve naplnit part_data, aby ostatní části _ready mohly pracovat s daty
+	_initialize_part_data()
+
+	# Kontrola detekční oblasti pro nastupování
+	if is_instance_valid(enter_detection_area):
+		enter_detection_area.body_entered.connect(_on_enter_area_body_entered)
+		enter_detection_area.body_exited.connect(_on_enter_area_body_exited)
+		# Ujistěte se, že collision_mask enter_detection_area je nastavena v editoru tak,
+		# aby detekovala hráče (např. vrstvu, na které je hráč).
+		print("INFO [skoda_105l_primitive.gd]: Detekční oblast pro nastupování ($EnterArea) nastavena.")
+	else:
+		printerr("CHYBA [skoda_105l_primitive.gd]: $EnterArea nenalezena nebo není platná!")
+
+	# Inicializace stavů a rotací pro každou část
+	for part_id in part_data.keys():
+		var data = part_data.get(part_id)
+		if data and data.has("node"):
+			var pivot_node: Node3D = data.node
+			if is_instance_valid(pivot_node):
+				part_states[part_id] = false # Všechny části začínají zavřené
+				initial_rotations[part_id] = pivot_node.rotation # Uložit počáteční (zavřenou) rotaci
+				current_rotations[part_id] = pivot_node.rotation
+				target_rotations[part_id] = pivot_node.rotation # Cílová rotace je na začátku aktuální
+				print("INFO [skoda_105l_primitive.gd]: Část '%s' inicializována, pivot: %s" % [part_id, pivot_node.name])
+			else:
+				printerr("CHYBA [skoda_105l_primitive.gd]: Pivot uzel pro část '%s' definovaný v part_data není platný!" % part_id)
+		else:
+			printerr("CHYBA [skoda_105l_primitive.gd]: Chybí data nebo uzel pro část '%s' v part_data po inicializaci." % part_id)
+
+
+func _initialize_part_data() -> void:
+	"""Naplní slovník part_data informacemi o jednotlivých částech vozidla."""
+	part_data = {
+		# Klíč (např. "DoorFL") se musí shodovat s 'part_id' nastaveným v Interactable_part.gd
+		"DoorFL":  {"node": door_fl_pivot,  "open_angle": door_open_angle_y, "axis": Vector3.UP, "is_inverted": false},
+		"DoorFR":  {"node": door_fr_pivot,  "open_angle": door_open_angle_y, "axis": Vector3.UP, "is_inverted": true}, # Pravé dveře se otáčejí opačně
+		"DoorRL":  {"node": door_rl_pivot,  "open_angle": door_open_angle_y, "axis": Vector3.UP, "is_inverted": false},
+		"DoorRR":  {"node": door_rr_pivot,  "open_angle": door_open_angle_y, "axis": Vector3.UP, "is_inverted": true}, # Pravé dveře se otáčejí opačně
+		"Hood":    {"node": hood_pivot,     "open_angle": hood_open_angle_x, "axis": Vector3.RIGHT, "is_inverted": false}, # Otáčení kolem osy X
+		"Trunk":   {"node": trunk_pivot,    "open_angle": trunk_open_angle_x, "axis": Vector3.RIGHT, "is_inverted": false}, # Otáčení kolem osy X
+		"FuelCap": {"node": fuel_cap_pivot, "open_angle": fuel_cap_open_angle_y, "axis": Vector3.UP, "is_inverted": false}
+	}
+
+	# Ověření, že všechny pivoty byly správně načteny a přiřazeny
+	for part_id in part_data.keys():
+		var pivot_node_check = part_data[part_id].get("node", null)
+		if not is_instance_valid(pivot_node_check):
+			printerr("CHYBA [skoda_105l_primitive.gd]: Pivot uzel pro '%s' nebyl správně načten nebo přiřazen v _initialize_part_data! Zkontrolujte @onready var a cesty." % part_id)
+		# else:
+			# print("DEBUG [skoda_105l_primitive.gd]: Pivot pro '%s' je '%s'" % [part_id, pivot_node_check.name])
+
+
+func _physics_process(delta: float) -> void:
+	# Interpolace rotace částí
+	for part_id in part_data.keys():
+		var data = part_data.get(part_id)
+		if data and data.has("node") and is_instance_valid(data.node) and \
+		   current_rotations.has(part_id) and target_rotations.has(part_id):
+			
+			var part_pivot_node: Node3D = data.node
+			var current_rot_val: Vector3 = current_rotations[part_id]
+			var target_rot_val: Vector3 = target_rotations[part_id]
+
+			# Lerp Eulerových úhlů může někdy způsobit problémy s gimbal lockem nebo neočekávaným chováním
+			# při přechodu přes 180/-180 stupňů. Pro jednoduché otevírání by to mělo být v pořádku.
+			# Pro složitější rotace zvažte použití Quaternion.slerp().
+			if not current_rot_val.is_equal_approx(target_rot_val):
+				current_rotations[part_id] = current_rot_val.lerp(target_rot_val, rotation_speed * delta)
+				part_pivot_node.rotation = current_rotations[part_id]
+
+
+func _on_enter_area_body_entered(body: Node) -> void:
+	if body.is_in_group("player"):
+		player_in_range = true
+		# player_node = body # Uložíme referenci na hráče, pokud by byla potřeba
+		print("DEBUG [skoda_105l_primitive.gd]: Hráč '%s' vstoupil do detekční oblasti vozidla ($EnterArea)." % body.name)
+
+
+func _on_enter_area_body_exited(body: Node) -> void:
+	if body.is_in_group("player"):
+		player_in_range = false
+		# player_node = null
+		print("DEBUG [skoda_105l_primitive.gd]: Hráč '%s' opustil detekční oblast vozidla ($EnterArea)." % body.name)
+
+
+# Tuto metodu volá hráč (jeho skript player.gd), když jeho interaction_raycast
+# zasáhne hlavní CollisionShape3D tohoto auta.
+func interact(interacting_player_node: Node) -> void:
+	if not is_instance_valid(interacting_player_node) or not interacting_player_node.is_in_group("player"):
+		printerr("[skoda_105l_primitive.gd] Interact voláno ne-hráčem nebo null uzlem.")
+		return
+
+	# Hráč musí být také v dosahu $EnterArea pro nastoupení
+	if not player_in_range:
+		print("INFO [skoda_105l_primitive.gd]: Hráč se pokusil nastoupit, ale není dostatečně blízko (mimo $EnterArea).")
+		# Zde můžete přidat zpětnou vazbu hráči, např. zprávu na HUD "Get closer to enter"
+		return
+
+	if interacting_player_node.has_method("enter_vehicle"):
+		# 'self' je tento uzel auta (Skoda105IPrimitive)
+		interacting_player_node.enter_vehicle(self)
+		print("INFO [skoda_105l_primitive.gd]: Hráč '%s' nastupuje do vozidla." % interacting_player_node.name)
+	else:
+		printerr("CHYBA [skoda_105l_primitive.gd]: Hráč '%s' nemá metodu 'enter_vehicle'!" % interacting_player_node.name)
+
+
+# Tuto metodu volá skript Interactable_part.gd, který je na jednotlivých interaktivních částech auta.
+func toggle_part(part_id: StringName) -> void:
+	if not part_data.has(part_id):
+		printerr("CHYBA [skoda_105l_primitive.gd]: Neznámá část ID '%s' při pokusu o přepnutí." % part_id)
+		return
+
+	var data = part_data[part_id]
+	var part_pivot_node: Node3D = data.node # Toto je PIVOT uzel pro danou část
+	
+	if not is_instance_valid(part_pivot_node):
+		printerr("CHYBA [skoda_105l_primitive.gd]: Pivot uzel pro část '%s' není platný v toggle_part." % part_id)
+		return
+	
+	# Zkontrolujte, zda pro part_id existují záznamy ve slovnících stavů
+	if not part_states.has(part_id) or \
+	   not initial_rotations.has(part_id) or \
+	   not target_rotations.has(part_id):
+		printerr("CHYBA [skoda_105l_primitive.gd]: Chybí data o stavu, počáteční nebo cílové rotaci pro část '%s'." % part_id)
+		return
+
+	var is_currently_open: bool = part_states[part_id]
+	var new_state_is_open: bool = not is_currently_open
+	part_states[part_id] = new_state_is_open
+
+	var closed_rotation_euler: Vector3 = initial_rotations[part_id]
+	var new_target_rotation_euler: Vector3 = closed_rotation_euler # Výchozí cíl je zavřený stav
+
+	if new_state_is_open:
+		# Vypočítat otevřenou rotaci na základě zavřené rotace a specifikací části
+		var open_angle_value: float = data.open_angle
+		if data.is_inverted:
+			open_angle_value = -open_angle_value
+		
+		var open_rotation_temp_euler: Vector3 = closed_rotation_euler # Vytvořit kopii pro modifikaci
+		
+		# Aplikovat rotaci na správnou osu
+		match data.axis:
+			Vector3.UP: # Otáčení kolem osy Y
+				open_rotation_temp_euler.y += open_angle_value
+			Vector3.RIGHT: # Otáčení kolem osy X
+				open_rotation_temp_euler.x += open_angle_value
+			Vector3.FORWARD: # Otáčení kolem osy Z (příklad, pokud by bylo potřeba)
+				open_rotation_temp_euler.z += open_angle_value
+			_:
+				printerr("CHYBA [skoda_105l_primitive.gd]: Neznámá osa rotace pro část '%s'." % part_id)
+				# V tomto případě se vrátíme k zavřené rotaci, aby se nic nerozbilo
+				part_states[part_id] = false # Vrať stav na zavřeno
+				new_target_rotation_euler = closed_rotation_euler
+				target_rotations[part_id] = new_target_rotation_euler
+				return
+
+		new_target_rotation_euler = open_rotation_temp_euler
+	
+	target_rotations[part_id] = new_target_rotation_euler
+	print("INFO [skoda_105l_primitive.gd]: Část '%s' přepnuta. Nový stav: %s. Cílová rotace: %s" % [part_id, "OTEVŘENO" if new_state_is_open else "ZAVŘENO", new_target_rotation_euler])
+
+```
+
+
+--- SOUBOR: snap_socket.gd (GDScript) ---
+```
+extends Area3D
+
+# Skript již nepotřebuje @onready proměnnou,
+# protože ShelfConstructor je nyní globálně dostupný.
+
+func _ready() -> void:
+	# Ujisti se, že Area3D stále detekuje tělesa
+	monitoring = true
+	monitorable = true
+	# Připojení signálů zůstává stejné
+	if not body_entered.is_connected(_on_body_entered):
+		body_entered.connect(_on_body_entered)
+	if not body_exited.is_connected(_on_body_exited):
+		body_exited.connect(_on_body_exited)
+
+func _on_body_entered(body: Node3D) -> void:
+	# Přistupujeme k ShelfConstructor přímo jeho jménem
+	if ShelfConstructor and body == ShelfConstructor.held_part:
+		ShelfConstructor.snap_target = self
+
+func _on_body_exited(body: Node3D) -> void:
+	# Přistupujeme k ShelfConstructor přímo jeho jménem
+	if ShelfConstructor and ShelfConstructor.snap_target == self and body == ShelfConstructor.held_part:
+		ShelfConstructor.snap_target = null
+
+```
+
+
+--- SOUBOR: terrain.gd (GDScript) ---
+```
+extends MeshInstance3D
+
+# Parametry terénu
+var terrain_size = 128  # Velikost terénu (počet vrcholů na stranu)
+var terrain_scale = 1.0  # Vzdálenost mezi vrcholy
+var height_scale = 5.0  # Maximální výška terénu
+
+func _ready():
+	# Vytvoření šumu
+	var noise = FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX  # Typ šumu (Simplex je plynulý)
+	noise.seed = randi()  # Náhodné semínko pro různé terény
+	noise.frequency = 0.02  # Frekvence šumu (ovlivňuje "hustotu" kopců)
+
+	# Vytvoření povrchu
+	var surface_tool = SurfaceTool.new()
+	surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	# Generování vrcholů
+	var vertices = []
+	for z in range(terrain_size):
+		for x in range(terrain_size):
+			# Výpočet výšky pomocí šumu
+			var height = noise.get_noise_2d(x * terrain_scale, z * terrain_scale) * height_scale
+			vertices.append(Vector3(x * terrain_scale, height, z * terrain_scale))
+
+	# Generování trojúhelníků
+	for z in range(terrain_size - 1):
+		for x in range(terrain_size - 1):
+			var i = x + z * terrain_size
+			# První trojúhelník
+			surface_tool.add_vertex(vertices[i])
+			surface_tool.add_vertex(vertices[i + terrain_size])
+			surface_tool.add_vertex(vertices[i + 1])
+			# Druhý trojúhelník
+			surface_tool.add_vertex(vertices[i + 1])
+			surface_tool.add_vertex(vertices[i + terrain_size])
+			surface_tool.add_vertex(vertices[i + terrain_size + 1])
+
+	# Normaly pro osvětlení
+	surface_tool.generate_normals()
+
+	# Vytvoření kolizního tvaru
+	var collision_shape = CollisionShape3D.new()
+	var heightmap_shape = HeightMapShape3D.new()
+	heightmap_shape.map_width = terrain_size
+	heightmap_shape.map_depth = terrain_size
+	var height_data = []
+	for z in range(terrain_size):
+		for x in range(terrain_size):
+			height_data.append(noise.get_noise_2d(x * terrain_scale, z * terrain_scale) * height_scale)
+	heightmap_shape.map_data = height_data
+	collision_shape.shape = heightmap_shape
+	add_child(collision_shape)
+
+	# Vytvoření meshe
+	mesh = surface_tool.commit()
+
+	# Přidání materiálu
+	var material = StandardMaterial3D.new()
+	material.albedo_texture = load("res://Assets/textures/Grass.png")
+	mesh.surface_set_material(0, material)
+
+```
+
+
+--- SOUBOR: virtual_joystick.gd (GDScript) ---
+```
+class_name MoveJoystick
+
+extends Control
+
+## A simple virtual joystick for touchscreens, with useful options.
+## Github: https://github.com/MarcoFazioRandom/Virtual-Joystick-Godot
+
+# EXPORTED VARIABLE
+
+## The color of the button when the joystick is pressed.
+@export var pressed_color := Color.GRAY
+
+## If the input is inside this range, the output is zero.
+@export_range(0, 200, 1) var deadzone_size : float = 10
+
+## The max distance the tip can reach.
+@export_range(0, 500, 1) var clampzone_size : float = 75
+
+enum Joystick_mode {
+	FIXED, ## The joystick doesn't move.
+	DYNAMIC, ## Every time the joystick area is pressed, the joystick position is set on the touched position.
+	FOLLOWING ## When the finger moves outside the joystick area, the joystick will follow it.
+}
+
+## If the joystick stays in the same position or appears on the touched position when touch is started
+@export var joystick_mode := Joystick_mode.FIXED
+
+enum Visibility_mode {
+	ALWAYS, ## Always visible
+	TOUCHSCREEN_ONLY, ## Visible on touch screens only
+	WHEN_TOUCHED ## Visible only when touched
+}
+
+## If the joystick is always visible, or is shown only if there is a touchscreen
+@export var visibility_mode := Visibility_mode.ALWAYS
+
+## If true, the joystick uses Input Actions (Project -> Project Settings -> Input Map)
+@export var use_input_actions := true
+
+@export var action_left := "ui_left"
+@export var action_right := "ui_right"
+@export var action_up := "ui_up"
+@export var action_down := "ui_down"
+
+# PUBLIC VARIABLES
+
+## If the joystick is receiving inputs.
+var is_pressed := false
+
+# The joystick output.
+var output := Vector2.ZERO
+
+# PRIVATE VARIABLES
+
+var _touch_index : int = -1
+
+@onready var _base := $Base
+@onready var _tip := $Base/Tip
+
+@onready var _base_default_position : Vector2 = _base.position
+@onready var _tip_default_position : Vector2 = _tip.position
+
+@onready var _default_color : Color = _tip.modulate
+
+# FUNCTIONS
+
+func _ready() -> void:
+	if ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch"):
+		printerr("The Project Setting 'emulate_mouse_from_touch' should be set to False")
+	if not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse"):
+		printerr("The Project Setting 'emulate_touch_from_mouse' should be set to True")
+	
+	if not DisplayServer.is_touchscreen_available() and visibility_mode == Visibility_mode.TOUCHSCREEN_ONLY :
+		hide()
+	
+	if visibility_mode == Visibility_mode.WHEN_TOUCHED:
+		hide()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _is_point_inside_joystick_area(event.position) and _touch_index == -1:
+				if joystick_mode == Joystick_mode.DYNAMIC or joystick_mode == Joystick_mode.FOLLOWING or (joystick_mode == Joystick_mode.FIXED and _is_point_inside_base(event.position)):
+					if joystick_mode == Joystick_mode.DYNAMIC or joystick_mode == Joystick_mode.FOLLOWING:
+						_move_base(event.position)
+					if visibility_mode == Visibility_mode.WHEN_TOUCHED:
+						show()
+					_touch_index = event.index
+					_tip.modulate = pressed_color
+					_update_joystick(event.position)
+					get_viewport().set_input_as_handled()
+		elif event.index == _touch_index:
+			_reset()
+			if visibility_mode == Visibility_mode.WHEN_TOUCHED:
+				hide()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		if event.index == _touch_index:
+			_update_joystick(event.position)
+			get_viewport().set_input_as_handled()
+
+func _move_base(new_position: Vector2) -> void:
+	_base.global_position = new_position - _base.pivot_offset * get_global_transform_with_canvas().get_scale()
+
+func _move_tip(new_position: Vector2) -> void:
+	_tip.global_position = new_position - _tip.pivot_offset * _base.get_global_transform_with_canvas().get_scale()
+
+func _is_point_inside_joystick_area(point: Vector2) -> bool:
+	var x: bool = point.x >= global_position.x and point.x <= global_position.x + (size.x * get_global_transform_with_canvas().get_scale().x)
+	var y: bool = point.y >= global_position.y and point.y <= global_position.y + (size.y * get_global_transform_with_canvas().get_scale().y)
+	return x and y
+
+func _get_base_radius() -> Vector2:
+	return _base.size * _base.get_global_transform_with_canvas().get_scale() / 2
+
+func _is_point_inside_base(point: Vector2) -> bool:
+	var _base_radius = _get_base_radius()
+	var center : Vector2 = _base.global_position + _base_radius
+	var vector : Vector2 = point - center
+	if vector.length_squared() <= _base_radius.x * _base_radius.x:
+		return true
+	else:
+		return false
+
+func _update_joystick(touch_position: Vector2) -> void:
+	var _base_radius = _get_base_radius()
+	var center : Vector2 = _base.global_position + _base_radius
+	var vector : Vector2 = touch_position - center
+	vector = vector.limit_length(clampzone_size)
+	
+	if joystick_mode == Joystick_mode.FOLLOWING and touch_position.distance_to(center) > clampzone_size:
+		_move_base(touch_position - vector)
+	
+	_move_tip(center + vector)
+	
+	if vector.length_squared() > deadzone_size * deadzone_size:
+		is_pressed = true
+		output = (vector - (vector.normalized() * deadzone_size)) / (clampzone_size - deadzone_size)
+	else:
+		is_pressed = false
+		output = Vector2.ZERO
+	
+	if use_input_actions:
+		# Release actions
+		if output.x >= 0 and Input.is_action_pressed(action_left):
+			Input.action_release(action_left)
+		if output.x <= 0 and Input.is_action_pressed(action_right):
+			Input.action_release(action_right)
+		if output.y >= 0 and Input.is_action_pressed(action_up):
+			Input.action_release(action_up)
+		if output.y <= 0 and Input.is_action_pressed(action_down):
+			Input.action_release(action_down)
+		# Press actions
+		if output.x < 0:
+			Input.action_press(action_left, -output.x)
+		if output.x > 0:
+			Input.action_press(action_right, output.x)
+		if output.y < 0:
+			Input.action_press(action_up, -output.y)
+		if output.y > 0:
+			Input.action_press(action_down, output.y)
+
+func _reset():
+	is_pressed = false
+	output = Vector2.ZERO
+	_touch_index = -1
+	_tip.modulate = _default_color
+	_base.position = _base_default_position
+	_tip.position = _tip_default_position
+	# Release actions
+	if use_input_actions:
+		for action in [action_left, action_right, action_down, action_up]:
+			if Input.is_action_pressed(action):
+				Input.action_release(action)
+
+```
+
+
+--- SOUBOR: walk.gd (GDScript) ---
+```
+extends CharacterBody3D
+
+@export var speed = 3.0
+
+var navigation_agent: NavigationAgent3D
+var destination_point: Vector3
+
+func _ready():
+	# Najdi NavigationAgent3D a inicializuj ho
+	navigation_agent = $NavigationAgent3D
+	
+	# P\u0159i\u0159ad\u00e4 si callback pro to, co se stane po dosa\u017een\u00ed c\u00edle
+	navigation_agent.velocity_computed.connect(_on_velocity_computed)
+	
+	# Z\u00e1kladn\u00ed nastaven\u00ed, abysme nem\u011bli chyby, pokud n\u011bco chyb\u00ed
+	if not navigation_agent:
+		push_error("Missing a NavigationAgent3D child node.")
+		return
+	
+	# Nastav c\u00edlov\u00fd bod hned na za\u010d\u00e1tku
+	set_new_destination()
+
+
+func _physics_process(delta):
+	if not navigation_agent or navigation_agent.is_navigation_finished():
+		set_new_destination()
+		
+	# Z\u00edskej sm\u011br k n\u00e1sleduj\u00edc\u00edmu bodu na cest\u011b
+	var next_point = navigation_agent.get_next_path_position()
+	var direction = global_transform.origin.direction_to(next_point)
+	
+	# Spo\u010d\u00edtej sm\u011br pohybu, aby se postava ot\u00e1\u010dela
+	if direction:
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
+	else:
+		velocity.x = 0
+		velocity.z = 0
+		
+	# Pohyb postavy
+	navigation_agent.set_velocity(velocity)
+	
+	move_and_slide()
+	
+	# Rotace postavy sm\u011brem pohybu (vynech\u00e1v\u00e1me Y-osu, aby postava neklesala)
+	if direction.length_squared() > 0:
+		var target_rotation = -direction.angle_to(Vector3(1, 0, 0)) + deg_to_rad(90)
+		rotation.y = lerp_angle(rotation.y, target_rotation, delta * 5.0)
+
+# Tato funkce je vol\u00e1na navigation_agentem
+func _on_velocity_computed(safe_velocity):
+	velocity = safe_velocity
+
+
+func set_new_destination():
+	# Z\u00edsk\u00e1me naviga\u010dn\u00ed mapu
+	var navigation_map = get_world_3d().get_navigation_map()
+	if not navigation_map:
+		push_error("No navigation map found in the world.")
+		return
+		
+	# Z\u00edsk\u00e1me n\u00e1hodn\u00fd bod na navigac\u00ed s\u00edti
+	var random_point = Vector3(randf_range(-10, 10), 0, randf_range(-10, 10))
+	destination_point = NavigationServer3D.map_get_closest_point(navigation_map, random_point)
+	
+	navigation_agent.set_target_position(destination_point)
+	
+	print("New destination set to: ", destination_point)
+
+```

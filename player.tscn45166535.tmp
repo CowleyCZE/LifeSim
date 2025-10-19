@@ -1,0 +1,48 @@
+[gd_scene load_steps=46 format=4 uid="uid://cp8yxsslv0h86"]
+
+[ext_resource type="Script" uid="uid://iq5adfvi3y8c" path="res://scripts/player.gd" id="1_3l4hn"]
+[ext_resource type="Texture2D" uid="uid://cw6lghworqidk" path="res://Assets/player/Character_output_0.png" id="2_ygjng"]
+[ext_resource type="PackedScene" uid="uid://dowqba760lf3t" path="res://Assets/tools/utahovak/utahovak.fbx" id="3_634y6"]
+[ext_resource type="Script" uid="uid://dqy0le5oxguco" path="res://addons/scene_texture/SceneTexture.gd" id="3_iruf7"]
+[ext_resource type="PackedScene" uid="uid://dmr0fcamx7t56" path="res://addons/virtual_joystick/virtual_joystick_scene.tscn" id="3_j5n4i"]
+[ext_resource type="Animation" uid="uid://gld0xn0p8pov" path="res://animation/Dopad.res" id="3_pbfsw"]
+[ext_resource type="Animation" uid="uid://gqlrnm66lnod" path="res://animation/LeftStrafeRun.res" id="4_5tmop"]
+[ext_resource type="Animation" uid="uid://b1r32jcuvwc37" path="res://animation/LeftStrafeWalk.res" id="5_7ahtn"]
+[ext_resource type="PackedScene" uid="uid://d1rgvnevwimr0" path="res://Assets/tools/vrtackazelezo/Drill Retopo.fbx" id="5_efrwb"]
+[ext_resource type="Animation" uid="uid://by018bi85p8us" path="res://animation/LeftTurn90.res" id="6_7lmhl"]
+[ext_resource type="Animation" uid="uid://dmuwjs8oi4ym4" path="res://animation/mixamo_com.res" id="7_dx0e4"]
+[ext_resource type="Texture2D" uid="uid://janeb75k377k" path="res://Assets/textures/shadedDark26.png" id="8_efrwb"]
+[ext_resource type="Animation" uid="uid://c3ls430db1u6l" path="res://animation/RightStrafeRun.res" id="9_7hik5"]
+[ext_resource type="Animation" uid="uid://dyhbi55qgu24g" path="res://animation/walk.res" id="9_bwjto"]
+[ext_resource type="Texture2D" uid="uid://1cy4lp13afps" path="res://Assets/textures/shadedDark48.png" id="9_hiqhm"]
+[ext_resource type="Animation" uid="uid://b50w6b5oatpby" path="res://animation/walking.res" id="10_606se"]
+[ext_resource type="Texture2D" uid="uid://cradfc0xfmxum" path="res://Assets/textures/shadedDark49.png" id="10_hiqhm"]
+[ext_resource type="Animation" uid="uid://c7u5tcvhbotnv" path="res://animation/RightTurn90.res" id="10_qtqh7"]
+[ext_resource type="Animation" uid="uid://cd2x4li6jimk0" path="res://animation/RunTurn180.res" id="11_2wuci"]
+[ext_resource type="Animation" uid="uid://c038na0qi2iea" path="res://animation/WalkingBackwards.res" id="14_iruf7"]
+[ext_resource type="Animation" uid="uid://0pvvqxgo0g6r" path="res://animation/WalkingStart.res" id="15_j5n4i"]
+[ext_resource type="Animation" uid="uid://b6ghdgmdouxmu" path="res://animation/WalkingStop.res" id="16_634y6"]
+[ext_resource type="Animation" uid="uid://26f3aa87usjb" path="res://animation/walkingTurn180.res" id="17_efrwb"]
+[ext_resource type="Animation" uid="uid://4m1hw0xorkc5" path="res://animation/Idle.res" id="18_dx0e4"]
+[ext_resource type="Animation" uid="uid://brs2niih8hlca" path="res://animation/Idle2.res" id="19_jm5j8"]
+[ext_resource type="Animation" uid="uid://bglcctqq70ay5" path="res://animation/Idle3.res" id="20_7hik5"]
+[ext_resource type="Animation" uid="uid://biieb7srnpsjw" path="res://animation/Idle4.res" id="21_qtqh7"]
+[ext_resource type="Animation" uid="uid://cv23awdrkoxf8" path="res://animation/Run.res" id="22_2wuci"]
+[ext_resource type="Animation" uid="uid://cciylxbaj7fy4" path="res://animation/runningjump.res" id="23_iruf7"]
+[ext_resource type="Animation" uid="uid://05r8b27rv1be" path="res://animation/JumpUp.res" id="24_j5n4i"]
+[ext_resource type="Animation" uid="uid://d03su4ikhdxxl" path="res://animation/RightStrafeWalk.res" id="25_2wuci"]
+[ext_resource type="Animation" uid="uid://nprarxyv1w1q" path="res://animation/jump.res" id="25_634y6"]
+[ext_resource type="Script" uid="uid://qd45pp42f8uh" path="res://scripts/virtual_joystick.gd" id="26_2wuci"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0xm2m"]
+radius = 0.375
+height = 1.845
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_whg23"]
+resource_name = "Material_1"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_ygjng")
+emission_enabled = true
+emission_texture = ExtResource("2_ygjng")
+
+[sub_resource type=

@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dy47o3ixjvglf"
+path.etc2="res://.godot/imported/tripo_convert_fbe3b097-96b5-404e-995a-00eb5b2ff9c2_0.png-88872a4c15164d9ab0a1fa5d1f435714.etc2.ctex"
+metadata={
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "ec30a0f4281d3ce02693cc305cd5862f"
+}
+
+[deps]
+
+source_file="res://Assets/postava4/tripo_convert_fbe3b097-96b5-404e-995a-00eb5b2ff9c2_0.png"
+dest_files=["res://.godot/imported/tripo_convert_fbe3b097-96b5-404e-995a-00eb5b2ff9c2_0.png-88872a4c15164d9ab0a1fa5d1f435714.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

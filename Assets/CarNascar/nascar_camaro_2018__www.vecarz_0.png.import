@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b3w4lvc3e7i7h"
+path.etc2="res://.godot/imported/nascar_camaro_2018__www.vecarz_0.png-031049806567990868c10b8a963b42f9.etc2.ctex"
+metadata={
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "0390d709be62166aff05db9c5a177646"
+}
+
+[deps]
+
+source_file="res://Assets/CarNascar/nascar_camaro_2018__www.vecarz_0.png"
+dest_files=["res://.godot/imported/nascar_camaro_2018__www.vecarz_0.png-031049806567990868c10b8a963b42f9.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

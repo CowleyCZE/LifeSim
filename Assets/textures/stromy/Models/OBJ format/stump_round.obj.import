@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cowep00q27pwh"
+path="res://.godot/imported/stump_round.obj-0207f82f9b8e3fbce5a26ff35371b273.mesh"
+
+[deps]
+
+files=["res://.godot/imported/stump_round.obj-0207f82f9b8e3fbce5a26ff35371b273.mesh"]
+
+source_file="res://Assets/textures/stromy/Models/OBJ format/stump_round.obj"
+dest_files=["res://.godot/imported/stump_round.obj-0207f82f9b8e3fbce5a26ff35371b273.mesh", "res://.godot/imported/stump_round.obj-0207f82f9b8e3fbce5a26ff35371b273.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

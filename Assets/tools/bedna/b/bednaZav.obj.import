@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dtioq1napb0h"
+path="res://.godot/imported/bednaZav.obj-fab0cf9451f6a3bd55fb3173959647f1.mesh"
+
+[deps]
+
+files=["res://.godot/imported/bednaZav.obj-fab0cf9451f6a3bd55fb3173959647f1.mesh"]
+
+source_file="res://Assets/tools/bedna/b/bednaZav.obj"
+dest_files=["res://.godot/imported/bednaZav.obj-fab0cf9451f6a3bd55fb3173959647f1.mesh", "res://.godot/imported/bednaZav.obj-fab0cf9451f6a3bd55fb3173959647f1.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

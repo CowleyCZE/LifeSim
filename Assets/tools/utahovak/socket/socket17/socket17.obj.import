@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://crvk0u20j1tui"
+path="res://.godot/imported/socket17.obj-41c3f4c2d89280c8b9007999744206eb.mesh"
+
+[deps]
+
+files=["res://.godot/imported/socket17.obj-41c3f4c2d89280c8b9007999744206eb.mesh"]
+
+source_file="res://Assets/tools/utahovak/socket/socket17/socket17.obj"
+dest_files=["res://.godot/imported/socket17.obj-41c3f4c2d89280c8b9007999744206eb.mesh", "res://.godot/imported/socket17.obj-41c3f4c2d89280c8b9007999744206eb.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=true
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(0.3, 0.3, 0.3)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

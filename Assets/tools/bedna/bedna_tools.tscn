@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3 uid="uid://cf0jbh22l7qkh"]
+
+[ext_resource type="Script" uid="uid://c6gvlgitnjpha" path="res://scripts/bedna_tools.gd" id="1_3yvpw"]
+[ext_resource type="ArrayMesh" uid="uid://dtioq1napb0h" path="res://Assets/tools/bedna/b/bednaZav.obj" id="2_hpdqq"]
+[ext_resource type="ArrayMesh" uid="uid://0y1flviixbvc" path="res://Assets/tools/bedna/bednaot.obj" id="3_j0fji"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3yvpw"]
+size = Vector3(0.368, 0.3, 0.79)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eb0hh"]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="BednaTools" type="StaticBody3D" parent="."]
+script = ExtResource("1_3yvpw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BednaTools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0431574, 0)
+shape = SubResource("BoxShape3D_3yvpw")
+
+[node name="BednaZ" type="MeshInstance3D" parent="BednaTools"]
+mesh = ExtResource("2_hpdqq")
+skeleton = NodePath("../BednaO")
+
+[node name="BednaO" type="MeshInstance3D" parent="BednaTools"]
+visible = false
+mesh = ExtResource("3_j0fji")
+
+[node name="DetectionArea" type="Area3D" parent="BednaTools"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BednaTools/DetectionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.237932, 0.371577, 0)
+shape = SubResource("BoxShape3D_eb0hh")

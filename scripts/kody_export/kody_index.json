@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "celkem_souboru": 1,
+    "celkem_kodu": 19,
+    "verze": "1.0",
+    "datum_exportu": "2025-10-10 09:05:43"
+  },
+  "soubory": [
+    {
+      "nazev_souboru": "bedna_tools_a_dalsi_18_cast1.json",
+      "pocet_kodu": 19,
+      "obsazene_kody": [
+        {
+          "cesta": "bedna_tools.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "592f8d1081e71589b92a365c30b9eaa7"
+        },
+        {
+          "cesta": "naradi_menu.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "6da1aa4d497905f9ae3ac3a43a07434c"
+        },
+        {
+          "cesta": "collectible_item.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "baa3e59ad8c2f9d82c7cf501b090fb77"
+        },
+        {
+          "cesta": "delivery_point.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "adcd49de8a0f93378503fcb51e1c3dd4"
+        },
+        {
+          "cesta": "enter_area.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "a461a5e3ee1de1480654dbdc612a9d42"
+        },
+        {
+          "cesta": "hud.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "22363efc397fa1b948b96272da84e6a8"
+        },
+        {
+          "cesta": "interactable_cube.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "c176f28ddedb653d9f6e8e5c375f9582"
+        },
+        {
+          "cesta": "Interactable_part.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "baad6cf77e979f61ff8d28afb4badb33"
+        },
+        {
+          "cesta": "terrain.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "1e2ff12ab607d95ae122fd703127c4f1"
+        },
+        {
+          "cesta": "player.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "fbf18143232a1d9eeb3fb8d5c1059fff"
+        },
+        {
+          "cesta": "walk.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "0b09e888c943ae6333d5eb67344b9e7f"
+        },
+        {
+          "cesta": "snap_socket.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "561e856513ee27925f3933a1f2d9e484"
+        },
+        {
+          "cesta": "skoda_105l_primitive.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "565c4be1fb3359d8628d9dc99ce5c6a9"
+        },
+        {
+          "cesta": "ImpactWrench.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "69160281d746e304bdfc6e5073f99e50"
+        },
+        {
+          "cesta": "virtual_joystick.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "f876b295444777e1b5215b9f41315dfc"
+        },
+        {
+          "cesta": "main.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "a452979ceaad96d147842b9c603d770a"
+        },
+        {
+          "cesta": "board_socket_01.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "c66406211b289d22848a66a046187e06"
+        },
+        {
+          "cesta": "ShelfConstructor.gd",
+          "jazyk": "GDScript",
+          "pripona": ".gd",
+          "checksum": "3dd6b5f3bae852ea99dcab59c185309d"
+        },
+        {
+          "cesta": "kody_export/convert.py",
+          "jazyk": "Python",
+          "pripona": ".py",
+          "checksum": "502601c5cc127e1a541ec9bab48e52d1"
+        }
+      ]
+    }
+  ]
+}

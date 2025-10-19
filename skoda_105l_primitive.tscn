@@ -1,0 +1,360 @@
+[gd_scene load_steps=34 format=3 uid="uid://bsfinwtd6ebjv"]
+
+[ext_resource type="Script" uid="uid://fpvtgynsytw6" path="res://scripts/skoda_105l_primitive.gd" id="1_rsxy3"]
+[ext_resource type="PackedScene" uid="uid://5tlar711g1xi" path="res://Assets/UI/virtual_joystick.tscn" id="3_3uw83"]
+[ext_resource type="Script" uid="uid://cd2vwa0gji3eu" path="res://scripts/Interactable_part.gd" id="3_i0y0k"]
+[ext_resource type="Script" uid="uid://bqgxe28i26muj" path="res://scripts/enter_area.gd" id="3_rsxy3"]
+[ext_resource type="Texture2D" uid="uid://bn6bipxagrbtt" path="res://Assets/textures/shadedDark26.png" id="8_y06qp"]
+[ext_resource type="Texture2D" uid="uid://cd7jy7v2a8s3h" path="res://Assets/textures/shadedDark48.png" id="9_bkgsf"]
+[ext_resource type="Texture2D" uid="uid://dggyye2lg8x40" path="res://Assets/textures/shadedDark49.png" id="10_f42dd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_suk8x"]
+size = Vector3(1.6, 1.62781, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_br1y1"]
+albedo_color = Color(0.0161357, 0.0342833, 0.0381762, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_334qq"]
+material = SubResource("StandardMaterial3D_br1y1")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rsxy3"]
+albedo_color = Color(0.194235, 0.354946, 0.00724478, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i0y0k"]
+size = Vector3(1.6, 1, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rsxy3"]
+size = Vector3(0.05, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rsxy3"]
+size = Vector3(0.07, 1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dh8xc"]
+albedo_color = Color(0.438113, 0.25255, 0.150849, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dtvq0"]
+material = SubResource("StandardMaterial3D_dh8xc")
+size = Vector3(0.05, 0.7, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i0y0k"]
+size = Vector3(0.07, 0.7, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bxt6c"]
+size = Vector3(0.04, 0.72, 0.905)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2kalf"]
+albedo_color = Color(0.196078, 0.356863, 0.00784314, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cd18p"]
+material = SubResource("StandardMaterial3D_2kalf")
+size = Vector3(0.05, 0.7, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cpic1"]
+albedo_color = Color(0.196078, 0.356863, 0.00784314, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5mplj"]
+material = SubResource("StandardMaterial3D_cpic1")
+size = Vector3(1.4, 0.2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pm30m"]
+size = Vector3(1.4, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_omde4"]
+albedo_color = Color(0.662745, 0.356863, 0.00784314, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y06qp"]
+material = SubResource("StandardMaterial3D_omde4")
+size = Vector3(1.4, 1, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3uw83"]
+size = Vector3(1.4, 1, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bkgsf"]
+albedo_color = Color(0.604743, 0.584416, 0.614583, 1)
+metallic = 0.71
+metallic_specular = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_f42dd"]
+material = SubResource("StandardMaterial3D_bkgsf")
+size = Vector3(0.05, 0.15, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fkd3y"]
+size = Vector3(0.1, 0.15, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bxt6c"]
+albedo_color = Color(0.196078, 0.356863, 0.00784314, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pm30m"]
+material = SubResource("StandardMaterial3D_bxt6c")
+size = Vector3(0.05, 0.8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dh8xc"]
+size = Vector3(0.5, 0.79, 0.938)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dtvq0"]
+size = Vector3(1.525, 2.5, 1.0003)
+
+[node name="Skoda105L_Primitive" type="VehicleBody3D" groups=["vehicle"]]
+collision_layer = 8
+collision_mask = 3
+mass = 850.0
+engine_force = 2000.0
+brake = 300.0
+steering = 0.00610865
+script = ExtResource("1_rsxy3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0859, 0)
+shape = SubResource("BoxShape3D_suk8x")
+
+[node name="WheelFL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.3, 1.4)
+brake = 300.0
+steering = 0.00610865
+use_as_steering = true
+wheel_radius = 0.3
+wheel_rest_length = 0.25
+wheel_friction_slip = 1.0
+suspension_stiffness = 60.0
+damping_compression = 3.95
+damping_relaxation = 4.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelFL"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_334qq")
+
+[node name="WheelFR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.3, 1.4)
+brake = 300.0
+steering = 0.00610865
+use_as_steering = true
+wheel_radius = 0.3
+wheel_rest_length = 0.25
+wheel_friction_slip = 1.0
+suspension_stiffness = 60.0
+damping_compression = 3.95
+damping_relaxation = 4.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelFR"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_334qq")
+skeleton = NodePath("../..")
+
+[node name="WheelRL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.3, -1.3)
+engine_force = 2000.0
+brake = 300.0
+use_as_traction = true
+wheel_radius = 0.3
+wheel_rest_length = 0.25
+wheel_friction_slip = 1.0
+suspension_stiffness = 60.0
+damping_compression = 3.95
+damping_relaxation = 4.0
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="WheelRL"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_334qq")
+skeleton = NodePath("../..")
+
+[node name="WheelRR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.3, -1.3)
+engine_force = 2000.0
+brake = 300.0
+use_as_traction = true
+wheel_radius = 0.3
+wheel_rest_length = 0.25
+wheel_friction_slip = 1.0
+suspension_stiffness = 60.0
+damping_compression = 3.95
+damping_relaxation = 4.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelRR"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_334qq")
+skeleton = NodePath("../..")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = SubResource("StandardMaterial3D_rsxy3")
+mesh = SubResource("BoxMesh_i0y0k")
+skeleton = NodePath("../..")
+
+[node name="DoorFR_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.777194, 0.7, 0.5)
+
+[node name="DoorFR_Mesh" type="MeshInstance3D" parent="Visuals/DoorFR_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.111483, 0, 0.263024)
+mesh = SubResource("BoxMesh_rsxy3")
+
+[node name="DoorFR_InteractionArea" type="StaticBody3D" parent="Visuals/DoorFR_Pivot/DoorFR_Mesh"]
+collision_layer = 16
+script = ExtResource("3_i0y0k")
+part_id = &"DoorFR"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/DoorFR_Pivot/DoorFR_Mesh/DoorFR_InteractionArea"]
+shape = SubResource("BoxShape3D_rsxy3")
+
+[node name="DoorRL_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.541762, 0.7, -0.759674)
+
+[node name="DoorRL_Mesh" type="MeshInstance3D" parent="Visuals/DoorRL_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.312466, 0.0295227, 0.45)
+mesh = SubResource("BoxMesh_dtvq0")
+
+[node name="DoorRL_InteractionArea" type="StaticBody3D" parent="Visuals/DoorRL_Pivot/DoorRL_Mesh"]
+transform = Transform3D(1.91069e-15, 4.37114e-08, 1, 1, -4.37114e-08, 0, 4.37114e-08, 1, -4.37114e-08, 0.232674, 0.303477, -0.0894935)
+collision_layer = 16
+script = ExtResource("3_i0y0k")
+part_id = &"DoorRL"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/DoorRL_Pivot/DoorRL_Mesh/DoorRL_InteractionArea"]
+transform = Transform3D(-4.34474e-08, -0.993962, 0, -4.34474e-08, 3.55271e-15, -0.993962, 0.993962, -4.34475e-08, -4.34475e-08, -0.305821, 0.0956134, -0.157495)
+shape = SubResource("BoxShape3D_i0y0k")
+
+[node name="DoorRR_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.839341, 0.7, -0.76)
+
+[node name="DoorRR_InteractionArea" type="StaticBody3D" parent="Visuals/DoorRR_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14424, 0, 0.45)
+collision_layer = 16
+script = ExtResource("3_i0y0k")
+part_id = &"DoorRR"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/DoorRR_Pivot/DoorRR_InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0672538, 0, 0.01)
+shape = SubResource("BoxShape3D_bxt6c")
+
+[node name="DoorRR_Mesh" type="MeshInstance3D" parent="Visuals/DoorRR_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0456439, 0, 0.45)
+mesh = SubResource("BoxMesh_cd18p")
+
+[node name="Hood_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00366211, 0.690784, 1.97642)
+
+[node name="Hood_Mesh" type="MeshInstance3D" parent="Visuals/Hood_Pivot"]
+transform = Transform3D(0.999991, 0.00230209, 0.00352796, 0.0035562, -0.0123765, -0.999917, -0.00225824, 0.999921, -0.0123846, 0.0784411, -0.058275, 0.128375)
+mesh = SubResource("BoxMesh_5mplj")
+
+[node name="Hood_InteractionArea" type="StaticBody3D" parent="Visuals/Hood_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.445377)
+collision_layer = 16
+input_capture_on_drag = true
+script = ExtResource("3_i0y0k")
+part_id = &"Hood"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Hood_Pivot/Hood_InteractionArea"]
+transform = Transform3D(0.999991, 0.00230209, 0.00352796, 0.0035562, -0.0123765, -0.999917, -0.00225824, 0.999921, -0.0123846, 0.0784411, -0.058275, -0.226971)
+shape = SubResource("BoxShape3D_pm30m")
+
+[node name="Trunk_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.004, 0.684, -2.019)
+
+[node name="Trunk_Mesh" type="MeshInstance3D" parent="Visuals/Trunk_Pivot"]
+mesh = SubResource("BoxMesh_y06qp")
+
+[node name="Trunk_InteractionArea" type="StaticBody3D" parent="Visuals/Trunk_Pivot/Trunk_Mesh"]
+collision_layer = 16
+script = ExtResource("3_i0y0k")
+part_id = &"Trunk"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Trunk_Pivot/Trunk_Mesh/Trunk_InteractionArea"]
+shape = SubResource("BoxShape3D_3uw83")
+debug_color = Color(0.89298, 0.28019, 0.414937, 0.42)
+
+[node name="FuelCap_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.841482, 0.6, -1)
+
+[node name="FuelCap_Mesh" type="MeshInstance3D" parent="Visuals/FuelCap_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0032959, 0, 0)
+mesh = SubResource("BoxMesh_f42dd")
+
+[node name="FuelCap_InteractionArea" type="StaticBody3D" parent="Visuals/FuelCap_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0184278, 0, 0)
+collision_layer = 16
+script = ExtResource("3_i0y0k")
+part_id = &"FuelCap"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/FuelCap_Pivot/FuelCap_InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0424088, 0, -0.00935447)
+shape = SubResource("BoxShape3D_fkd3y")
+
+[node name="DoorFL_Pivot" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.762933, 0.701553, 1.07925)
+
+[node name="DoorFL_Mesh" type="MeshInstance3D" parent="Visuals/DoorFL_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.080367, 0, 0)
+mesh = SubResource("BoxMesh_pm30m")
+
+[node name="DoorFL_InteractionArea" type="StaticBody3D" parent="Visuals/DoorFL_Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.080367, 0, 0)
+collision_layer = 16
+script = ExtResource("3_i0y0k")
+part_id = &"DoorFL"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/DoorFL_Pivot/DoorFL_InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0865383, 0, 0)
+shape = SubResource("BoxShape3D_dh8xc")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.760406, 0.649448, 0, -0.649448, 0.760406, 0, 2.219, -1.41)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="Camera3D"]
+
+[node name="TouchControls" type="Control" parent="Camera3D/CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MoveJoystick2" parent="Camera3D/CanvasLayer/TouchControls" instance=ExtResource("3_3uw83")]
+layout_mode = 1
+
+[node name="BottomRight" type="Control" parent="Camera3D/CanvasLayer/TouchControls"]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="JumpButton" type="TouchScreenButton" parent="Camera3D/CanvasLayer/TouchControls/BottomRight"]
+position = Vector2(1011, 506)
+texture_normal = ExtResource("8_y06qp")
+texture_pressed = ExtResource("8_y06qp")
+action = "jump"
+visibility_mode = 1
+
+[node name="switchtool" type="TouchScreenButton" parent="Camera3D/CanvasLayer/TouchControls/BottomRight"]
+position = Vector2(1054, 351)
+texture_normal = ExtResource("9_bkgsf")
+texture_pressed = ExtResource("9_bkgsf")
+action = "switch"
+visibility_mode = 1
+
+[node name="interact" type="TouchScreenButton" parent="Camera3D/CanvasLayer/TouchControls/BottomRight"]
+position = Vector2(919, 472)
+texture_normal = ExtResource("9_bkgsf")
+texture_pressed = ExtResource("9_bkgsf")
+action = "interact"
+visibility_mode = 1
+
+[node name="run" type="TouchScreenButton" parent="Camera3D/CanvasLayer/TouchControls/BottomRight"]
+position = Vector2(951, 362)
+texture_normal = ExtResource("10_f42dd")
+texture_pressed = ExtResource("10_f42dd")
+action = "run"
+visibility_mode = 1
+
+[node name="EnterArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.645316, -2.46277)
+collision_layer = 16
+script = ExtResource("3_rsxy3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnterArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.25815)
+shape = SubResource("BoxShape3D_dtvq0")

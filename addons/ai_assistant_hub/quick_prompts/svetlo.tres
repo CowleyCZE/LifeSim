@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AIQuickPromptResource" load_steps=2 format=3 uid="uid://stjcc6hwmdm2"]
+
+[ext_resource type="Script" uid="uid://4cyng2qip6ui" path="res://addons/ai_assistant_hub/quick_prompts/ai_quick_prompt_resource.gd" id="1_svrj7"]
+
+[resource]
+script = ExtResource("1_svrj7")
+action_name = "Přidat světlo do 3D scény"
+action_prompt = "Vytvoř EditorScript v GDScriptu, který do aktuálně otevřené 3D scény v Godotu přidá DirectionalLight3D, nastav rotation_degrees na Vector3(45,0,0) a owner na get_edited_scene_root(). Odpovídej pouze GDScriptem."
+response_target = 1
+code_placement = 1
+format_response_as_comment = true
+metadata/_custom_type_script = "uid://4cyng2qip6ui"

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dl7vh5eha7ag8"
+path="res://.godot/imported/campfire_logs.obj-c9f5a5c5b875d8d1f4659a00f17168eb.mesh"
+
+[deps]
+
+files=["res://.godot/imported/campfire_logs.obj-c9f5a5c5b875d8d1f4659a00f17168eb.mesh"]
+
+source_file="res://Assets/textures/stromy/Models/OBJ format/campfire_logs.obj"
+dest_files=["res://.godot/imported/campfire_logs.obj-c9f5a5c5b875d8d1f4659a00f17168eb.mesh", "res://.godot/imported/campfire_logs.obj-c9f5a5c5b875d8d1f4659a00f17168eb.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

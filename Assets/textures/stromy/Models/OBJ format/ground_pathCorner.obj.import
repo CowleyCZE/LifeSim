@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ddmi5jw5kl7ht"
+path="res://.godot/imported/ground_pathCorner.obj-89c019828def7cdd30b378122db777f2.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ground_pathCorner.obj-89c019828def7cdd30b378122db777f2.mesh"]
+
+source_file="res://Assets/textures/stromy/Models/OBJ format/ground_pathCorner.obj"
+dest_files=["res://.godot/imported/ground_pathCorner.obj-89c019828def7cdd30b378122db777f2.mesh", "res://.godot/imported/ground_pathCorner.obj-89c019828def7cdd30b378122db777f2.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

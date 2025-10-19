@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://b6buyastwn0or"]
+
+[ext_resource type="Script" uid="uid://dj0xmcgc08bou" path="res://ProceduralTerrain.gd" id="1_kdh3y"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_8uh7m"]
+noise_type = 3
+frequency = 0.03
+
+[node name="Node3D" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+script = ExtResource("1_kdh3y")
+noise = SubResource("FastNoiseLite_8uh7m")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06726, 2.6239)

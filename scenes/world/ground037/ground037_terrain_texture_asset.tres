@@ -1,0 +1,9 @@
+[gd_resource type="Terrain3DTextureAsset" load_steps=3 format=3 uid="uid://ctaf2kq05old3"]
+
+[ext_resource type="Texture2D" uid="uid://67mna6r0hmgu" path="res://scenes/world/ground080/Ground080_albedo.png" id="1_sqe2p"]
+[ext_resource type="Texture2D" uid="uid://cwj8v22uokbd8" path="res://scenes/world/ground080/Ground080_Normal.png" id="2_ohwdr"]
+
+[resource]
+name = "ground037"
+albedo_texture = ExtResource("1_sqe2p")
+normal_texture = ExtResource("2_ohwdr")

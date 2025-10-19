@@ -1,0 +1,108 @@
+[gd_scene load_steps=10 format=3 uid="uid://dan4a4qxkb145"]
+
+[ext_resource type="Script" uid="uid://bqgxe28i26muj" path="res://scripts/enter_area.gd" id="2_dl6l5"]
+
+[sub_resource type="Resource" id="Resource_fcmuq"]
+metadata/__load_path__ = "res://scripts/basic_car.gd"
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fsndj"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1i8vd"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_amvy3"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5rxtv"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dl6l5"]
+size = Vector3(1.8, 0.8, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wjph6"]
+size = Vector3(1.8, 0.8, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fcmuq"]
+size = Vector3(0.025, 1, 1)
+
+[node name="BasicCar" type="VehicleBody3D"]
+script = SubResource("Resource_fcmuq")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.814116, 0.580703, 0, -0.580703, 0.814116, 0, 2.205, 2.25)
+current = true
+fov = 100.5
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.948324, 0.317305, 0, -0.248325, 0.742166, 0.622515, 0.197527, -0.590345, 0.782608, -0.05, 3.545, 4.08)
+shadow_enabled = true
+
+[node name="WheelFR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0.803, -0.155, -1.4)
+engine_force = 1000.0
+brake = 100.0
+steering = 0.00610865
+use_as_steering = true
+wheel_radius = 0.35
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelFR"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.22, 0, 0)
+mesh = SubResource("CylinderMesh_fsndj")
+
+[node name="WheelFL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -0.803, -0.115, -1.4)
+engine_force = 1000.0
+brake = 100.0
+steering = 0.00610865
+use_as_steering = true
+wheel_radius = 0.35
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelFL"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.22, 0, 0)
+mesh = SubResource("CylinderMesh_1i8vd")
+
+[node name="WheelRL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.847, -0.115, 1.4)
+engine_force = 1000.0
+brake = 100.0
+use_as_traction = true
+wheel_radius = 0.35
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelRL"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.22, 0, 0)
+mesh = SubResource("CylinderMesh_amvy3")
+
+[node name="WheelRR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.847, -0.115, 1.4)
+engine_force = 1000.0
+brake = 100.0
+use_as_traction = true
+wheel_radius = 0.35
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WheelRR"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.22, 0, 0)
+mesh = SubResource("CylinderMesh_5rxtv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_dl6l5")
+
+[node name="ChassisMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("BoxMesh_wjph6")
+
+[node name="EnterArea" type="Area3D" parent="."]
+script = ExtResource("2_dl6l5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnterArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.03638, 0.555847, -0.828796)
+shape = SubResource("BoxShape3D_fcmuq")

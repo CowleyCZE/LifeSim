@@ -1,0 +1,56 @@
+[gd_scene load_steps=2 format=3 uid="uid://btm6l0vdroo1l"]
+
+[ext_resource type="Script" uid="uid://dca8o2e43a8bc" path="res://scripts/naradi_menu.gd" id="1_vx3oa"]
+
+[node name="naradi_menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_vx3oa")
+
+[node name="NaradiContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="socket13_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Socket 13mm"
+
+[node name="socket15_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Socket 15mm"
+
+[node name="socket17_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Socket 17mm"
+
+[node name="socket19_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Socket 19mm"
+
+[node name="prazdna2_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Prázdný 2"
+
+[node name="prazdna_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Prázdný"
+
+[node name="vrtackaZel_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Vrtačka do železa"
+
+[node name="utahovacka_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Utahovačka"
+
+[node name="close_button" type="Button" parent="NaradiContainer"]
+layout_mode = 2
+text = "Zavřít"

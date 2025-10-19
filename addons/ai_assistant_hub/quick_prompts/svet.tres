@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AIQuickPromptResource" load_steps=2 format=3 uid="uid://d2b8qsprwk4el"]
+
+[ext_resource type="Script" uid="uid://4cyng2qip6ui" path="res://addons/ai_assistant_hub/quick_prompts/ai_quick_prompt_resource.gd" id="1_2h7xs"]
+
+[resource]
+script = ExtResource("1_2h7xs")
+action_name = "Terrain3D – otevřený svět (EditorScript)"
+action_prompt = "Vytvoř kompletní EditorScript v GDScriptu pro Godot 4.x, který:Najde kořen aktuálně editované scény, jinak vypíše chybu a skončí, a pro každý přidaný uzel nastaví owner na kořen scény, aby se uložil do .tscn, bez vynechání [get_scene()/get_edited_scene_root] .Ověří, že je aktivní plugin Terrain3D (TokisanGames/Terrain3D); pokud není, vypíše srozumitelnou chybu a nepokračuje.Přidá uzel Terrain3D s názvem 'Terrain3D', bez používání neexistujících vlastností typu size/patch_size, a vytvoří základní výškovou mapu do Image, kterou do Terrain3D nahraje pomocí veřejných API pluginu (import heightmapu podle dokumentace) .Vygeneruje výšky do Image pomocí FastNoiseLite (např. simplex/perlin), parametry: scale ~ 200–400, octaves 4–6, persistence 0.5; z Image vytvoří 16bit výškovou mapu, kterou Terrain3D načte; vše dělej synchronně v EditorScriptu .Přidá DirectionalLight3D (rotation_degrees 45, 0, 0) a WorldEnvironment s ProceduralSky a mírným ambientem, pro základní nasvícení a oblohu .Vypíše 'Hotovo: Terrain3D svět vytvořen' a žádný jiný text nevrací; vrať pouze hotový GDScript EditorScript se všemi importy, bez komentáře mimo kód"
+response_target = 1
+code_placement = 1
+format_response_as_comment = true
+metadata/_custom_type_script = "uid://4cyng2qip6ui"

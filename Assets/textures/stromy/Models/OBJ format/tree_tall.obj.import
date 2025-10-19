@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bcsgtop86r172"
+path="res://.godot/imported/tree_tall.obj-63fbe0d1eadce7ae7fd5ea0a9d178dfe.mesh"
+
+[deps]
+
+files=["res://.godot/imported/tree_tall.obj-63fbe0d1eadce7ae7fd5ea0a9d178dfe.mesh"]
+
+source_file="res://Assets/textures/stromy/Models/OBJ format/tree_tall.obj"
+dest_files=["res://.godot/imported/tree_tall.obj-63fbe0d1eadce7ae7fd5ea0a9d178dfe.mesh", "res://.godot/imported/tree_tall.obj-63fbe0d1eadce7ae7fd5ea0a9d178dfe.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

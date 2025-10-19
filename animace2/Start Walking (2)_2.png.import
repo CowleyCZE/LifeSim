@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dfd3bjjw6jepg"
+path.etc2="res://.godot/imported/Start Walking (2)_2.png-2bd9294a4a670e136d8de6f958799e77.etc2.ctex"
+metadata={
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "f790946e533d1fc27c7b58b8ca33047a"
+}
+
+[deps]
+
+source_file="res://animace2/Start Walking (2)_2.png"
+dest_files=["res://.godot/imported/Start Walking (2)_2.png-2bd9294a4a670e136d8de6f958799e77.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=1
+roughness/src_normal="res://animace2/Start Walking (2)_2.png"
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

@@ -1,0 +1,119 @@
+[gd_scene load_steps=17 format=3 uid="uid://cy7kpocecmu5b"]
+
+[ext_resource type="PackedScene" uid="uid://cp8yxsslv0h86" path="res://player.tscn" id="2_fj7yv"]
+[ext_resource type="PackedScene" uid="uid://csbnrv6mski8a" path="res://Assets/textures/stromy/Models/FBX format/campfire_bricks.fbx" id="4_dwbse"]
+[ext_resource type="Script" uid="uid://p6lrvq5gir80" path="res://scripts/walk.gd" id="7_gbfbk"]
+[ext_resource type="PackedScene" uid="uid://bjhmoi8avepmn" path="res://Assets/Postavy/Actorcore-Maya-0831-474669/catwalk-625492.fbx" id="8_gbfbk"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_gbfbk"]
+
+[sub_resource type="Sky" id="Sky_ioo17"]
+sky_material = SubResource("ProceduralSkyMaterial_gbfbk")
+
+[sub_resource type="Environment" id="Environment_wse8f"]
+background_mode = 2
+sky = SubResource("Sky_ioo17")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_tlwt5"]
+height = 1.583
+
+[sub_resource type="Gradient" id="Gradient_tlwt5"]
+offsets = PackedFloat32Array(0.2, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_aqk2v"]
+noise_type = 2
+frequency = 0.03
+cellular_jitter = 3.0
+cellular_return_type = 0
+domain_warp_enabled = true
+domain_warp_type = 1
+domain_warp_amplitude = 50.0
+domain_warp_fractal_type = 2
+domain_warp_fractal_lacunarity = 1.5
+domain_warp_fractal_gain = 1.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_036b0"]
+seamless = true
+color_ramp = SubResource("Gradient_tlwt5")
+noise = SubResource("FastNoiseLite_aqk2v")
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_dwbse"]
+_shader_parameters = {
+&"bias_distance": 512.0,
+&"blend_sharpness": 0.5,
+&"depth_blur": 0.0,
+&"enable_macro_variation": true,
+&"enable_projection": true,
+&"flat_terrain_normals": false,
+&"macro_variation1": Color(1, 1, 1, 1),
+&"macro_variation2": Color(1, 1, 1, 1),
+&"macro_variation_slope": 0.333,
+&"mipmap_bias": 1.0,
+&"noise1_angle": 0.0,
+&"noise1_offset": Vector2(0.5, 0.5),
+&"noise1_scale": 0.04,
+&"noise2_scale": 0.076,
+&"noise_texture": SubResource("NoiseTexture2D_036b0"),
+&"projection_threshold": 0.8
+}
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_gbfbk"]
+name = "campfire_bricks"
+scene_file = ExtResource("4_dwbse")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_ioo17"]
+name = "grasspacked_albedo_height"
+
+[sub_resource type="Terrain3DAssets" id="Terrain3DAssets_ioo17"]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_gbfbk")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_ioo17")])
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_wse8f"]
+agent_height = 1.8
+
+[node name="World" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.795163, -0.604628, 0.0462646, 0.510703, 0.708866, 0.48651, -0.326953, -0.363227, 0.872449, 0.350707, 2.31757, 5.69236)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 0, 10.2665, 0)
+
+[node name="player" parent="." instance=ExtResource("2_fj7yv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.13093, 0.0651898, 3.80998)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_wse8f")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 0.237838, 0.971305, 0, -0.971305, 0.237838, 0, 8.70364, 0)
+shadow_enabled = true
+
+[node name="CharacterBody3D2" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42458, 0, 0)
+script = ExtResource("7_gbfbk")
+
+[node name="catwalk-625492" parent="CharacterBody3D2" instance=ExtResource("8_gbfbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.345455, 0.144228, 1.15705)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D2"]
+transform = Transform3D(1, 0, 2.98023e-08, 2.98023e-08, 1, 2.98023e-08, 2.98023e-08, 0, 1, 0.347853, 0.965229, 1.16928)
+shape = SubResource("CapsuleShape3D_tlwt5")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="CharacterBody3D2"]
+target_desired_distance = 0.5
+path_max_distance = 1.01
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://world/data"
+material = SubResource("Terrain3DMaterial_dwbse")
+assets = SubResource("Terrain3DAssets_ioo17")
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="Terrain3D"]
+navigation_mesh = SubResource("NavigationMesh_wse8f")

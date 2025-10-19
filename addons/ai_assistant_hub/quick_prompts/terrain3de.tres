@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AIQuickPromptResource" load_steps=2 format=3 uid="uid://ugw3foojqtre"]
+
+[ext_resource type="Script" uid="uid://4cyng2qip6ui" path="res://addons/ai_assistant_hub/quick_prompts/ai_quick_prompt_resource.gd" id="1_wp2hl"]
+
+[resource]
+script = ExtResource("1_wp2hl")
+action_name = "Přidat Terrain3D s šumem"
+action_prompt = "Vygeneruj EditorScript v GDScriptu, který do aktuální 3D scény vloží uzel Terrain3D. Uprav skript tak, aby Terrain3D měl základní generovaný terén pomocí OpenSimplexNoise a owner byl get_edited_scene_root(). Výsledek má být pouze hotový script."
+response_target = 1
+code_placement = 1
+format_response_as_comment = true
+metadata/_custom_type_script = "uid://4cyng2qip6ui"

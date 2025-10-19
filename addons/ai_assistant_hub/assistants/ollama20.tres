@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AIAssistantResource" load_steps=7 format=3 uid="uid://brk8bwei3kdu0"]
+
+[ext_resource type="Resource" uid="uid://dh02cksootrsy" path="res://addons/ai_assistant_hub/llm_providers/ollamaturbo.tres" id="1_rxc84"]
+[ext_resource type="Script" uid="uid://4cyng2qip6ui" path="res://addons/ai_assistant_hub/quick_prompts/ai_quick_prompt_resource.gd" id="2_h4sh4"]
+[ext_resource type="Resource" uid="uid://stjcc6hwmdm2" path="res://addons/ai_assistant_hub/quick_prompts/svetlo.tres" id="3_4ktry"]
+[ext_resource type="Script" uid="uid://dsyo4xat2gurr" path="res://addons/ai_assistant_hub/assistants/ai_assistant_resource.gd" id="3_geo6m"]
+[ext_resource type="Resource" uid="uid://ugw3foojqtre" path="res://addons/ai_assistant_hub/quick_prompts/terrain3de.tres" id="4_6hfv7"]
+[ext_resource type="Resource" uid="uid://d2b8qsprwk4el" path="res://addons/ai_assistant_hub/quick_prompts/svet.tres" id="5_4ktry"]
+
+[resource]
+script = ExtResource("3_geo6m")
+type_name = ""
+ai_model = "gpt-oss:20b"
+llm_provider = ExtResource("1_rxc84")
+ai_description = "Jsi AI asistent specializovaný na generování GDScript/Godot EditorScriptů, nastavování uzlů a pomoc s vývojem her v Godot Engine. Odpovídej vždy česky a vytvářej kompletní skripty podle dotazu."
+use_custom_temperature = false
+custom_temperature = 0.5
+quick_prompts = Array[ExtResource("2_h4sh4")]([ExtResource("3_4ktry"), ExtResource("4_6hfv7"), ExtResource("5_4ktry")])

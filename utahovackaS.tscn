@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://wgxa5jsso77b"]
+
+[ext_resource type="PackedScene" uid="uid://dowqba760lf3t" path="res://Assets/tools/utahovak/utahovak.fbx" id="1_37kl0"]
+[ext_resource type="PackedScene" uid="uid://c1iwjeb32grc1" path="res://Assets/tools/utahovak/socket/socketrefined.glb" id="2_8uh7m"]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="utahovak" parent="." instance=ExtResource("1_37kl0")]
+
+[node name="AuxScene" parent="." instance=ExtResource("2_8uh7m")]
+transform = Transform3D(-3.93403e-08, -0.9, 0, 0.9, -3.93403e-08, 0, 0, 0, 0.9, -0.46248, 0.317039, 0)
