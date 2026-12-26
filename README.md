@@ -1,46 +1,41 @@
-# Sketchfab Plugin Redone For Godot 4.0
-**Import models from Sketchfab to Godot (v4.0+)**
+# LifeSim
 
-* [Installation](#Installation)
-* [Login](#Login)
-* [Import a model from Sketchfab](#import-a-model-from-sketchfab)
-* [Report an issue](#report-an-issue)
+> **Stav: pozastavený prototyp** (označeno 26. 12. 2026 podle auditu
+> repozitářů). Projekt se aktivně nevyvíjí a nearchivuje se bez rozhodnutí
+> vlastníka; tento README nahrazuje dřívější README převzaté ze Sketchfab
+> pluginu, které s projektem nesouviselo.
 
-## Installation
+Raný 3D prototyp simulace života v **Godot 4.4** (GDScript, mobilní
+renderer): procedurální terén, postava, vozidla, interaktivní objekty a
+sbíratelné předměty. Vznikl v říjnu 2025 jako experiment s importovanými
+3D assety (Sketchfab) a skládáním scény.
 
-Download the **sketchfab.zip** archive attached to the [latest release](https://github.com/StrayEddy/sketchfab-godot-plugin/releases/latest) of the plugin, and unzip it.
+## Spuštění
 
-If you already have some plugins installed in your project, you will only need to copy the extracted directory to the `addons` directory (which you will need to create first if you did not use plugins previously).
+1. Nainstaluj Godot **4.4** (jiná verze může projekt při otevření
+   nevratně převést).
+2. Otevři `project.godot` v editoru a nech proběhnout import assetů
+   (velké textury a modely – první import chvíli trvá).
+3. Spusť hlavní scénu (F6/F5 podle nastavení projektu).
 
-You should therefore end up with this structure: `PROJECT_DIRECTORY/addons/sketchfab/[Zip content]`
+Exportní presety (`export_presets.cfg`) v repozitáři zatím nejsou;
+postup jejich vytvoření je v `AGENTS.md`.
 
-Please note that if Godot is running, you might need to quit the editor and reopen it before loading the plugin.
+## Struktura
 
-Finally, you need to activate the plugin by going in the project settings (`Project -> Project settings`), and enabling the "Sketchfab" plugin in the Plugins tab.
+- `main.tscn`, `world.tscn`, `player.tscn` – hlavní scény
+- `ProceduralTerrain.gd`, `scripts/`, `scenes/` – herní skripty a scény
+- `Assets/` – modely a textury (velké soubory, viz Git LFS níže)
+- `addons/` – pluginy editoru (mimo jiné Sketchfab importér)
+- `docs/HERNI-SMYCKA.md` – zamýšlená herní smyčka a nejbližší kroky,
+  pokud se projekt někdy oživí
 
-The Sketchfab plugin should now be available in your project's tabs:
+## Velké soubory / Git LFS
 
-![godot1](https://user-images.githubusercontent.com/4066133/37650349-fabdf0e8-2c34-11e8-8c89-f7ecf5210472.JPG)
-
-## Login
-
-This plugin relies on the [Sketchfab download API](https://sketchfab.com/developers/download-api): a Sketchfab account is therefore **REQUIRED** to be able to download and import content from Sketchfab.
-
-If you don't have one already, you can create it [here](https://sketchfab.com/signup).
-
-Use your account email and password to login through the plugin interface, and you should now be able to import models from Sketchfab !
-
-## Import a model from Sketchfab
-
-Select the "Sketchfab" tab to open the browser window, and start browsing the library of 300k+ free models available on Sketchfab.
-
-![godot2](https://user-images.githubusercontent.com/4066133/37650422-2e4c975c-2c35-11e8-8bf0-5cb6f3c972b7.JPG)
-
-To download and import an asset, click on a model card to display the corresponding model page, and then click on "Download" to import the selected model into Godot.
-![godot](https://user-images.githubusercontent.com/4066133/39196488-8db285ee-47e2-11e8-850e-82e1712d9bc9.jpg)
-
-## Report an issue
-
-If you feel like you've encountered a bug, or that the plugin lacks an important feature, you can [create an issue](https://github.com/StrayEddy/sketchfab-godot-plugin/issues/new) in this repository.
-
-If you report a bug, please try to append any log from Godot or additional information (Godot version, Operating System...) in your message.
+Repozitář obsahuje velké assety (textury přes 10 MB, scény
+`catwalk-625492.tscn` ~28 MB a `player.tscn` ~10 MB s vloženými daty).
+`.gitattributes` proto směruje modely a velké textury/scény do Git LFS.
+Pozor: `.gitattributes` platí pro nové commity – existující historie se
+bez migrace (`git lfs migrate import`, přepis historie) nezmenší a klon
+dál stahuje vše. Migrace je samostatné rozhodnutí vlastníka, viz
+`AGENTS.md`.
