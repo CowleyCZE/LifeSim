@@ -1,2 +1,19 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Velké binární assety do Git LFS (LIF-02).
+# Platí pro nové commity; existující historie se bez migrace nezmenší.
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.gltf filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.wav filter=lfs diff=lfs merge=lfs -text
+*.mp3 filter=lfs diff=lfs merge=lfs -text
+*.ogg filter=lfs diff=lfs merge=lfs -text
+Assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+
+# Konkrétní velké scény s vloženými mesh daty (desítky MB).
+# Běžné .tscn zůstávají textové kvůli diffům.
+catwalk-625492.tscn filter=lfs diff=lfs merge=lfs -text
+player.tscn filter=lfs diff=lfs merge=lfs -text
